@@ -107,7 +107,7 @@ th{font-weight:600;color:#3d5577}
   <div class="tabs">
     <div class="on" onclick="adminTab('home',this)">Home</div>
     <div onclick="adminTab('users',this)">Users</div>
-    <div onclick="adminTab('remarks',this)">Remarks</div>
+    <div onclick="adminTab('remarks',this)">Settings</div>
     <div onclick="adminTab('dispute',this)">Dispute</div>
     <div onclick="adminTab('report',this)">Report</div>
   </div>
@@ -127,7 +127,7 @@ th{font-weight:600;color:#3d5577}
       <div class="box">
         <h3>কর্মদিবস (সবার জন্য)</h3>
         <div class="row"><input id="g-days" type="number" inputmode="numeric" placeholder="26"><button class="btn" style="margin-top:0" onclick="saveDays()">Apply</button></div>
-        <div class="muted" style="margin-top:6px">এটা সব ইউজারের একই হয়ে যাবে। কারও দিন আলাদা করতে তার Edit এ গিয়ে বদলান।</div>
+        <div class="muted" style="margin-top:6px">এটা সব ইউজারের একই হয়ে যাবে। Apply করলে আগে আলাদা করা দিনসহ সবার একই হবে; এরপর কারও বাড়াতে হলে তার Edit এ গিয়ে বদলান।</div>
       </div>
       <div class="box">
         <h3 id="u-title">নতুন ইউজার যোগ</h3>
@@ -157,6 +157,12 @@ th{font-weight:600;color:#3d5577}
 
     <div id="a-remarks" class="hidden">
       <div class="box">
+        <h3>Admin Email</h3>
+        <div class="muted">রিপোর্ট ও নোটিফিকেশন এই ইমেলে যাবে।</div>
+        <input id="em-val" type="email" placeholder="admin@gmail.com" style="margin-top:10px">
+        <button class="btn" onclick="saveEmail()">Save Email</button>
+      </div>
+      <div class="box">
         <h3>Remarks অপশন</h3>
         <div class="muted">মিটার রিডার টার্গেট পূরণ না হলে এই তালিকা থেকে সিলেক্ট করবে।</div>
         <div class="row" style="margin-top:10px;align-items:center">
@@ -183,6 +189,7 @@ th{font-weight:600;color:#3d5577}
         <label class="opt"><input type="radio" name="pk" value="all_dispute"> Reader Wise Bill Dispute</label>
         <label class="opt"><input type="radio" name="pk" value="single_percent"> Single Reader Wise %</label>
         <label class="opt"><input type="radio" name="pk" value="single_dispute"> Single Reader Wise Bill Dispute</label>
+        <label class="opt"><input type="radio" name="pk" value="single_daily"> Single Reader Date Wise Details</label>
         <label>Single Reader হলে রিডার সিলেক্ট করুন</label>
         <select id="p-mob"></select>
         <button class="btn" onclick="pdf()">Generate PDF Report</button>
@@ -195,7 +202,7 @@ th{font-weight:600;color:#3d5577}
 <div id="msg"></div>
 
 <script>
-var API_URL='https://script.google.com/macros/s/AKfycbzLILvqbVIqtPAyrGZTTMWJmHeJdkvR6EsnajfSksz-_pmptS9_m98HaTs2N2-LvBXI/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbxh9LEDB9oNCdPUMtIQxPSm7ka_a1mCPcnwGYzSoLkyVD3KKysNny94yQ1Ulnh0zIxt/exec'; // Apps Script Web App এর /exec লিংক
 var user=null, auth=null, users=[], target=0, remarkList=[], gDays=26;
 
 function $(id){return document.getElementById(id)}
@@ -286,7 +293,7 @@ function previewT(){
   $('u-prev').textContent=m>0?'দৈনিক টার্গেট = '+m+' ÷ '+d+' = '+Math.ceil(m/d):'দৈনিক টার্গেট = মাসিক কাজ ÷ কর্মদিবস';
 }
 function loadDays(){run('adminGetDays',{},function(r){gDays=r.days;$('g-days').value=r.days;$('u-days').placeholder=r.days;previewT()})}
-function saveDays(){run('adminSaveDays',{days:val('g-days')},function(r){toast(r.msg);if(r.ok){loadDays();loadUsers()}})}
+function saveDays(){if(!confirm('সবার কর্মদিবস '+val('g-days')+' করবেন? আলাদা করা দিনও বদলে যাবে।'))return;run('adminSaveDays',{days:val('g-days')},function(r){toast(r.msg);if(r.ok){loadDays();loadUsers()}})}
 function loadUsers(){
   loadDays();
   run('adminListUsers',{},function(list){
@@ -337,7 +344,9 @@ function delUser(){
 }
 
 /* ---------- Admin: Remarks ---------- */
-function loadRemarks(){run('adminGetRemarks',{},function(l){remarkList=l;drawRemarks()})}
+function loadEmail(){run('adminGetEmail',{},function(r){$('em-val').value=r.email})}
+function saveEmail(){run('adminSaveEmail',{email:val('em-val')},function(r){toast(r.msg);if(r.ok)$('em-val').value=r.email})}
+function loadRemarks(){loadEmail();run('adminGetRemarks',{},function(l){remarkList=l;drawRemarks()})}
 function drawRemarks(){
   $('rm-list').innerHTML=remarkList.length?remarkList.map(function(r,i){
     return '<span class="chip">'+esc(r)+'<button onclick="delRemark('+i+')" aria-label="মুছুন">×</button></span>'}).join(''):'<span class="muted">কোনো Remark নেই</span>';
