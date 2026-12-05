@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meter Reader App</title>
+<style>
+:root{--navy:#12264a;--blue:#2b6cc4;--bg:#e6f0fc;--line:#9db4d3;--ink:#12264a;--green:#2e9e5b;--red:#d93a49}
+*{box-sizing:border-box;font-family:Roboto,system-ui,'Noto Sans Bengali',sans-serif}
+body{margin:0 auto;max-width:480px;min-height:100vh;background:var(--bg);color:var(--ink)}
+.hdr{background:var(--navy);color:#fff;text-align:center;padding:18px 16px 34px;font-size:20px;font-weight:600;position:relative}
+.hdr .back{position:absolute;left:12px;top:16px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.sheet{background:var(--bg);border-radius:22px 22px 0 0;margin-top:-20px;padding:14px 14px 30px;position:relative}
+.box{background:#f7faff;border-radius:14px;padding:14px;margin-bottom:14px}
+h3{margin:0 0 10px;font-size:18px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--navy);border-radius:10px;font-size:15px;background:transparent;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}
+input[readonly]{opacity:.6}
+.btn{width:100%;padding:13px;border:0;border-radius:24px;font-size:16px;font-weight:600;color:#fff;background:var(--blue);margin-top:12px;cursor:pointer;box-shadow:0 2px 6px rgba(43,108,196,.35)}
+.btn.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--navy);box-shadow:none}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.muted{font-size:12px;color:#58708f}
+.err{font-size:12px;color:var(--red);margin-top:4px;min-height:14px}
+.bar{height:10px;border-radius:6px;background:#cfd9e6;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s}
+.logo{width:76px;height:76px;border-radius:18px;background:#d6e3f5;margin:6px auto 10px;display:flex;align-items:center;justify-content:center;font-size:38px}
+.tabs{display:flex;background:var(--navy);padding:0 6px}
+.tabs div{flex:1;text-align:center;padding:10px 2px 12px;color:#9fb4d6;font-size:14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent}
+.tabs div.on{color:#fff;border-color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #cfdcee;padding:7px 4px;text-align:left;vertical-align:middle}
+th{font-weight:600;color:#3d5577}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#d6e3f5;border-radius:16px;padding:6px 6px 6px 12px;margin:4px 6px 0 0;font-size:14px}
+.chip button{border:0;background:var(--navy);color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;line-height:18px}
+.link{border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer;font-size:13px}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:15px}
+.opt input{width:20px;height:20px;accent-color:var(--blue);padding:0}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px;background:#d6e3f5}
+.pill.admin{background:var(--navy);color:#fff}
+.hidden{display:none}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#22313f;color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;display:none;z-index:9;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ===== Login ===== -->
+<div id="scr-login">
+  <div class="sheet" style="padding-top:50px">
+    <div class="logo">⏱️</div>
+    <h2 style="text-align:center;margin:0 0 22px">Meter Reader App</h2>
+    <input id="l-mob" type="tel" maxlength="10" inputmode="numeric" placeholder="Mobile No.">
+    <div style="height:12px"></div>
+    <input id="l-pass" type="password" placeholder="Password">
+    <div id="l-first" class="hidden" style="margin-top:12px"><input id="l-name" placeholder="আপনার নাম (Admin)"></div>
+    <button class="btn" onclick="doLogin()">LOGIN</button>
+    <p id="l-note" class="muted hidden" style="text-align:center;font-size:13px">First user will register as Admin</p>
+  </div>
+</div>
+
+<!-- ===== Meter Reader Home ===== -->
+<div id="scr-home" class="hidden">
+  <div class="hdr"><button class="back" onclick="logout()">←</button>Daily Report Details</div>
+  <div class="sheet">
+    <div class="box">
+      <label style="margin-top:0">Date</label>
+      <input id="r-date" type="date" onchange="loadHome()">
+      <div class="row" style="margin-top:12px">
+        <input id="r-spot" type="number" inputmode="numeric" placeholder="Spot Bill Count" oninput="updateProg()">
+        <input id="r-unit" type="number" inputmode="numeric" placeholder="Total Unit">
+      </div>
+      <label>Daily Target</label>
+      <div class="bar"><i id="r-bar"></i></div>
+      <div id="r-prog" style="font-size:14px">Target: 0 | Completed: 0</div>
+      <div id="r-month" class="muted" style="margin-top:4px"></div>
+      <label>Remarks</label>
+      <select id="r-remarks"><option value="">Reason for not meeting target</option></select>
+      <div id="r-req" class="err"></div>
+      <button class="btn" onclick="saveReport()">Submit</button>
+    </div>
+    <div class="box">
+      <h3>Bill Dispute</h3>
+      <select id="d-type"><option value="">Select Dispute Type</option><option>Bill Delete</option><option>Bill Not Print</option></select>
+      <div class="row" style="margin-top:12px">
+        <input id="d-inst" inputmode="numeric" placeholder="Installation No (Numeric)">
+        <input id="d-read" inputmode="numeric" placeholder="Present Reading">
+      </div>
+      <input id="d-rem" style="margin-top:12px" placeholder="Remarks">
+      <button class="btn" onclick="saveDispute()">Submit Dispute</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Admin ===== -->
+<div id="scr-admin" class="hidden">
+  <div class="hdr" style="padding-bottom:12px"><button class="back" onclick="logout()">←</button>Admin Dashboard</div>
+  <div class="tabs">
+    <div class="on" onclick="adminTab('users',this)">Users</div>
+    <div onclick="adminTab('remarks',this)">Remarks</div>
+    <div onclick="adminTab('dispute',this)">Dispute</div>
+    <div onclick="adminTab('report',this)">Report</div>
+  </div>
+  <div class="sheet" style="margin-top:0;border-radius:0;padding-top:14px">
+
+    <div id="a-users">
+      <div class="box">
+        <h3 id="u-title">নতুন ইউজার যোগ</h3>
+        <div class="row">
+          <div><label style="margin-top:0">Mobile No.</label><input id="u-mob" maxlength="10" inputmode="numeric" placeholder="10 digit"></div>
+          <div><label style="margin-top:0">নাম</label><input id="u-name" placeholder="নাম"></div>
+        </div>
+        <div class="row">
+          <div><label>পাসওয়ার্ড</label><input id="u-pass" placeholder="পাসওয়ার্ড"></div>
+          <div><label>Role</label><select id="u-role"><option value="reader">Meter Reader</option><option value="admin">Admin</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>মাসিক মোট কাজ</label><input id="u-monthly" type="number" inputmode="numeric" placeholder="0" oninput="previewT()"></div>
+          <div><label>মাসে কত দিন কাজ</label><input id="u-days" type="number" inputmode="numeric" placeholder="26" oninput="previewT()"></div>
+        </div>
+        <div id="u-prev" class="muted" style="margin-top:8px">দৈনিক টার্গেট = মাসিক কাজ ÷ কর্মদিবস</div>
+        <label class="opt" id="u-act-wrap" style="margin-bottom:0"><input type="checkbox" id="u-active" checked> অ্যাকাউন্ট সক্রিয়</label>
+        <button class="btn" id="u-save" onclick="saveUser()">Save User</button>
+        <button class="btn ghost hidden" id="u-cancel" onclick="resetUserForm()">Cancel</button>
+        <button class="btn ghost hidden" id="u-reset" onclick="resetPass()">Reset Password (উপরের পাসওয়ার্ড ঘরের মান)</button>
+        <button class="btn ghost hidden" id="u-del" style="color:var(--red);border-color:var(--red)" onclick="delUser()">Delete User</button>
+      </div>
+      <div class="box"><h3>ইউজার তালিকা</h3><div id="u-list" style="overflow-x:auto"></div></div>
+    </div>
+
+    <div id="a-remarks" class="hidden">
+      <div class="box">
+        <h3>Remarks অপশন</h3>
+        <div class="muted">মিটার রিডার টার্গেট পূরণ না হলে এই তালিকা থেকে সিলেক্ট করবে।</div>
+        <div class="row" style="margin-top:10px;align-items:center">
+          <input id="rm-new" placeholder="নতুন Remark লিখুন" style="flex:3">
+          <button class="btn" style="flex:1;margin-top:0;padding:12px" onclick="addRemark()">Add</button>
+        </div>
+        <div id="rm-list" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div id="a-dispute" class="hidden">
+      <div class="box">
+        <h3>Bill Dispute Resolution</h3>
+        <select id="dp-filter" onchange="loadDisputes()"><option value="">সব</option><option>Pending</option><option>Solved</option><option>SM Pending</option></select>
+        <div id="dp-list" style="margin-top:12px;overflow-x:auto"></div>
+      </div>
+    </div>
+
+    <div id="a-report" class="hidden">
+      <div class="box">
+        <h3>Report Generator</h3>
+        <div class="row"><div><label style="margin-top:0">From</label><input id="p-from" type="date"></div><div><label style="margin-top:0">To</label><input id="p-to" type="date"></div></div>
+        <label class="opt"><input type="radio" name="pk" value="all_percent" checked> All Meter Reader Wise %</label>
+        <label class="opt"><input type="radio" name="pk" value="all_dispute"> Reader Wise Bill Dispute</label>
+        <label class="opt"><input type="radio" name="pk" value="single_percent"> Single Reader Wise %</label>
+        <label class="opt"><input type="radio" name="pk" value="single_dispute"> Single Reader Wise Bill Dispute</label>
+        <label>Single Reader হলে রিডার সিলেক্ট করুন</label>
+        <select id="p-mob"></select>
+        <button class="btn" onclick="pdf()">Generate PDF Report</button>
+        <div class="muted" style="margin-top:8px">PDF ডাউনলোড হবে এবং Admin-এর ইমেলেও যাবে।</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="msg"></div>
+
+<script>
+var API_URL='https://script.google.com/macros/s/AKfycbwBnHJ8nEwq1OWtMYUH05gsRzdjphf5I0s9OI3ZkleHq2JJXzfSE5Yhm9-W0EIjogef/exec'; // Apps Script Web App এর /exec লিংক
+var user=null, auth=null, users=[], target=0, remarkList=[];
+
+function $(id){return document.getElementById(id)}
+function val(id){return $(id).value}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(t){var m=$('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},2800)}
+function show(id){['scr-login','scr-home','scr-admin'].forEach(function(s){$(s).classList.add('hidden')});$(id).classList.remove('hidden')}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function run(fn,arg,cb){
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,arg:arg,auth:auth})})
+    .then(function(r){return r.json()})
+    .then(function(j){if(!j.ok){toast('ত্রুটি: '+j.error);return}cb(j.data)})
+    .catch(function(){toast('নেটওয়ার্ক বা API লিংকে সমস্যা')});
+}
+
+/* ---------- Login ---------- */
+function doLogin(){
+  var mob=val('l-mob').trim(), pass=val('l-pass');
+  if(mob.length!==10||!pass){toast('মোবাইল ও পাসওয়ার্ড দিন');return}
+  run('apiLogin',{mobile:mob,password:pass,name:val('l-name').trim()},function(r){
+    if(!r.ok){toast(r.msg);return}
+    user=r.user;auth={mobile:mob,password:pass};$('l-pass').value='';
+    if(user.role==='admin'){show('scr-admin');$('p-from').value=$('p-to').value=today();loadUsers();loadRemarks();loadDisputes()}
+    else{show('scr-home');loadHome()}
+  });
+}
+function logout(){user=null;auth=null;show('scr-login');loadInfo()}
+function loadInfo(){run('appInfo',{},function(i){$('l-first').classList.toggle('hidden',!i.firstRun);$('l-note').classList.toggle('hidden',!i.firstRun)})}
+
+/* ---------- Meter Reader ---------- */
+function loadHome(){
+  run('getHomeData',{mobile:user.mobile,date:val('r-date')},function(d){
+    target=d.target;
+    var sel=$('r-remarks');sel.innerHTML='<option value="">Reason for not meeting target</option>';
+    d.settings.remarks.forEach(function(r){var o=document.createElement('option');o.textContent=r;sel.appendChild(o)});
+    sel.value=d.remarks||'';
+    $('r-date').value=d.date;
+    $('r-spot').value=d.spotBillCount||'';$('r-unit').value=d.totalUnit||'';
+    $('r-month').textContent=d.monthlyWork>0?'মাসিক কাজ: '+d.monthlyWork+' | এ মাসে সম্পন্ন: '+d.monthDone+' ('+d.monthPercent+'%)':'';
+    updateProg();
+  });
+}
+function updateProg(){
+  var s=Number(val('r-spot'))||0, p=target>0?Math.min(100,Math.round(s/target*100)):0;
+  $('r-bar').style.width=p+'%';
+  $('r-prog').textContent='Target: '+target+' | Completed: '+s;
+  $('r-req').textContent=(target>0&&s<target)?'টার্গেট পূরণ হয়নি — Remarks সিলেক্ট করা বাধ্যতামূলক':'';
+}
+function saveReport(){
+  run('submitReport',{mobile:user.mobile,date:val('r-date'),spotBillCount:val('r-spot'),totalUnit:val('r-unit'),remarks:val('r-remarks')},
+    function(r){toast(r.msg);if(r.ok)loadHome()});
+}
+function saveDispute(){
+  if(!val('d-type')){toast('Dispute Type সিলেক্ট করুন');return}
+  run('submitDispute',{mobile:user.mobile,date:val('r-date'),installationNo:val('d-inst'),presentReading:val('d-read'),
+    remarks:val('d-type')+(val('d-rem')?' — '+val('d-rem'):'')},function(r){
+    toast(r.msg);if(r.ok){$('d-inst').value='';$('d-read').value='';$('d-rem').value='';$('d-type').value=''}
+  });
+}
+
+/* ---------- Admin tabs ---------- */
+function adminTab(t,el){
+  document.querySelectorAll('.tabs div').forEach(function(d){d.classList.remove('on')});el.classList.add('on');
+  ['users','remarks','dispute','report'].forEach(function(x){$('a-'+x).classList.toggle('hidden',x!==t)});
+  if(t==='users')loadUsers();if(t==='remarks')loadRemarks();if(t==='dispute')loadDisputes();
+}
+
+/* ---------- Admin: Users ---------- */
+function previewT(){
+  var m=Number(val('u-monthly'))||0, d=Number(val('u-days'))||26;
+  $('u-prev').textContent=m>0?'দৈনিক টার্গেট = '+m+' ÷ '+d+' = '+Math.ceil(m/d):'দৈনিক টার্গেট = মাসিক কাজ ÷ কর্মদিবস';
+}
+function loadUsers(){
+  run('adminListUsers',{},function(list){
+    users=list;
+    var h='<table><tr><th>নাম</th><th>Role</th><th>মাসিক</th><th>দিন</th><th>টার্গেট</th><th></th></tr>';
+    list.forEach(function(u,i){
+      h+='<tr><td>'+esc(u.name)+'<br><span class="muted">'+u.mobile+(u.active?'':' · নিষ্ক্রিয়')+'</span></td>'+
+        '<td><span class="pill '+(u.role==='admin'?'admin':'')+'">'+(u.role==='admin'?'Admin':'Reader')+'</span></td>'+
+        '<td>'+u.monthlyWork+'</td><td>'+u.workDays+'</td><td><b>'+u.dailyTarget+'</b></td>'+
+        '<td><button class="link" onclick="editUser('+i+')">Edit</button></td></tr>';
+    });
+    $('u-list').innerHTML=h+'</table>';
+    var sel=$('p-mob');sel.innerHTML='';
+    list.filter(function(u){return u.role!=='admin'}).forEach(function(u){
+      var o=document.createElement('option');o.value=u.mobile;o.textContent=u.name+' ('+u.mobile+')';sel.appendChild(o)});
+  });
+}
+function editUser(i){
+  var u=users[i];
+  $('u-title').textContent='ইউজার এডিট: '+u.name;
+  $('u-mob').value=u.mobile;$('u-mob').readOnly=true;
+  $('u-name').value=u.name;$('u-pass').value='';$('u-pass').placeholder='খালি রাখলে আগেরটাই থাকবে';
+  $('u-role').value=u.role;$('u-monthly').value=u.monthlyWork||'';$('u-days').value=u.workDays;
+  $('u-active').checked=u.active;
+  $('u-save').textContent='Update User';['u-cancel','u-reset','u-del'].forEach(function(b){$(b).classList.remove('hidden')});
+  previewT();window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetUserForm(){
+  $('u-title').textContent='নতুন ইউজার যোগ';
+  ['u-mob','u-name','u-pass','u-monthly','u-days'].forEach(function(id){$(id).value=''});
+  $('u-mob').readOnly=false;$('u-pass').placeholder='পাসওয়ার্ড';$('u-role').value='reader';$('u-active').checked=true;
+  $('u-save').textContent='Save User';['u-cancel','u-reset','u-del'].forEach(function(b){$(b).classList.add('hidden')});previewT();
+}
+function saveUser(){
+  run('adminSaveUser',{mobile:val('u-mob'),name:val('u-name'),password:val('u-pass'),role:val('u-role'),
+    monthlyWork:val('u-monthly'),workDays:val('u-days'),active:$('u-active').checked},function(r){
+    toast(r.msg);if(r.ok){resetUserForm();loadUsers()}
+  });
+}
+
+function resetPass(){
+  if(!val('u-pass')){toast('উপরের পাসওয়ার্ড ঘরে নতুন পাসওয়ার্ড লিখুন');return}
+  run('adminResetPassword',{mobile:val('u-mob'),password:val('u-pass')},function(r){toast(r.msg);if(r.ok)$('u-pass').value=''});
+}
+function delUser(){
+  if(!confirm(val('u-name')+' ('+val('u-mob')+') কে ডিলিট করবেন?'))return;
+  run('adminDeleteUser',{mobile:val('u-mob')},function(r){toast(r.msg);if(r.ok){resetUserForm();loadUsers()}});
+}
+
+/* ---------- Admin: Remarks ---------- */
+function loadRemarks(){run('adminGetRemarks',{},function(l){remarkList=l;drawRemarks()})}
+function drawRemarks(){
+  $('rm-list').innerHTML=remarkList.length?remarkList.map(function(r,i){
+    return '<span class="chip">'+esc(r)+'<button onclick="delRemark('+i+')" aria-label="মুছুন">×</button></span>'}).join(''):'<span class="muted">কোনো Remark নেই</span>';
+}
+function saveRemarks(){run('adminSaveRemarks',{list:remarkList},function(r){remarkList=r.list;drawRemarks();toast(r.msg)})}
+function addRemark(){
+  var t=val('rm-new').replace(/,/g,' ').trim();
+  if(!t)return;
+  if(remarkList.indexOf(t)<0)remarkList.push(t);
+  $('rm-new').value='';saveRemarks();
+}
+function delRemark(i){remarkList.splice(i,1);saveRemarks()}
+
+/* ---------- Admin: Dispute ---------- */
+function loadDisputes(){
+  run('adminListDisputes',{status:val('dp-filter')},function(list){
+    var h='<table><tr><th>তারিখ</th><th>Mobile</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th></tr>';
+    list.forEach(function(d){
+      h+='<tr><td>'+d.date+'</td><td>'+d.mobile+'</td><td>'+esc(d.installationNo)+'</td><td>'+esc(d.presentReading)+'</td><td>'+esc(d.remarks)+'</td>'+
+        '<td><select onchange="resolve('+d.row+',this.value)" style="padding:6px;font-size:13px">'+
+        ['Pending','Solved','SM Pending'].map(function(s){return '<option '+(d.status===s?'selected':'')+'>'+s+'</option>'}).join('')+'</select></td></tr>';
+    });
+    $('dp-list').innerHTML=h+'</table>';
+  });
+}
+function resolve(row,status){run('adminResolveDispute',{row:row,status:status},function(r){toast(r.msg)})}
+
+/* ---------- Admin: PDF ---------- */
+function pdf(){
+  var kind=document.querySelector('input[name=pk]:checked').value, f=val('p-from')||today(), t=val('p-to')||f;
+  if(f>t){toast('From তারিখ To-এর আগে বা সমান হতে হবে');return}
+  if(kind.indexOf('single')===0&&!val('p-mob')){toast('একজন রিডার সিলেক্ট করুন');return}
+  toast('PDF তৈরি হচ্ছে...');
+  run('generateReportPdf',{from:f,to:t,kind:kind,mobile:val('p-mob')},function(r){
+    toast('PDF তৈরি হয়েছে: '+r.fileName);
+    var a=document.createElement('a');a.href='data:application/pdf;base64,'+r.base64;a.download=r.fileName;a.click();
+  });
+}
+loadInfo();
+</script>
+</body>
+</html>
