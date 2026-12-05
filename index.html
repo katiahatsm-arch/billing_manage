@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meter Reader App</title>
+<title>Meter &amp; Bill Manager</title>
+<link rel="icon" href="logo.png">
 <style>
 :root{--navy:#12264a;--blue:#2b6cc4;--bg:#e6f0fc;--line:#9db4d3;--ink:#12264a;--green:#2e9e5b;--red:#d93a49}
 *{box-sizing:border-box;font-family:Roboto,system-ui,'Noto Sans Bengali',sans-serif}
-body{margin:0 auto;max-width:480px;min-height:100vh;background:var(--bg);color:var(--ink)}
-.hdr{background:var(--navy);color:#fff;text-align:center;padding:18px 16px 34px;font-size:20px;font-weight:600;position:relative}
-.hdr .back{position:absolute;left:12px;top:16px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
-.sheet{background:var(--bg);border-radius:22px 22px 0 0;margin-top:-20px;padding:14px 14px 30px;position:relative}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink)}
+.sheet{background:var(--bg);border-radius:22px 22px 0 0;margin:-20px auto 0;max-width:480px;padding:14px 14px 30px;position:relative}
+#scr-admin .sheet{max-width:1040px}
 .box{background:#f7faff;border-radius:14px;padding:14px;margin-bottom:14px}
 h3{margin:0 0 10px;font-size:18px}
 label{display:block;font-size:14px;font-weight:600;margin:10px 0 5px}
@@ -25,8 +25,8 @@ input[readonly]{opacity:.6}
 .bar{height:10px;border-radius:6px;background:#cfd9e6;overflow:hidden;margin:6px 0}
 .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s}
 .logo{width:76px;height:76px;border-radius:18px;background:#d6e3f5;margin:6px auto 10px;display:flex;align-items:center;justify-content:center;font-size:38px}
-.tabs{display:flex;background:var(--navy);padding:0 6px}
-.tabs div{flex:1;text-align:center;padding:10px 2px 12px;color:#9fb4d6;font-size:14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent}
+.tabs{display:flex;justify-content:center;background:var(--navy);padding:0 6px}
+.tabs div{flex:1;max-width:170px;text-align:center;padding:10px 2px 12px;color:#9fb4d6;font-size:13px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent}
 .tabs div.on{color:#fff;border-color:#fff}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid #cfdcee;padding:7px 4px;text-align:left;vertical-align:middle}
@@ -38,6 +38,16 @@ th{font-weight:600;color:#3d5577}
 .opt input{width:20px;height:20px;accent-color:var(--blue);padding:0}
 .pill{font-size:11px;padding:2px 8px;border-radius:10px;background:#d6e3f5}
 .pill.admin{background:var(--navy);color:#fff}
+.hdr{background:var(--navy);color:#fff;padding:14px 16px 34px}
+.hin{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px}.hin.wide{max-width:1040px}
+.hl{width:40px;height:40px;border-radius:9px;background:#fff;object-fit:contain;flex:none}
+.ht{flex:1;min-width:0;font-size:18px;font-weight:600;line-height:1.25}
+.ht small{display:block;font-size:13px;font-weight:400;color:#b7c9e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.out{background:transparent;border:1.5px solid #8fa9d4;color:#fff;border-radius:18px;padding:6px 14px;font-size:14px;cursor:pointer}
+.stats{display:flex;gap:8px;margin-top:10px}
+.stats div{flex:1;background:#d6e3f5;border-radius:10px;padding:8px 4px;text-align:center;font-size:12px}
+.stats b{display:block;font-size:20px}
+@media(min-width:900px){#a-users:not(.hidden){display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}}
 .hidden{display:none}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#22313f;color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;display:none;z-index:9;max-width:90%;text-align:center}
 </style>
@@ -47,8 +57,7 @@ th{font-weight:600;color:#3d5577}
 <!-- ===== Login ===== -->
 <div id="scr-login">
   <div class="sheet" style="padding-top:50px">
-    <div class="logo">⏱️</div>
-    <h2 style="text-align:center;margin:0 0 22px">Meter Reader App</h2>
+    <img src="logo.png" alt="Meter &amp; Bill Manager" style="display:block;width:170px;max-width:60%;margin:0 auto 18px;border-radius:16px">
     <input id="l-mob" type="tel" maxlength="10" inputmode="numeric" placeholder="Mobile No.">
     <div style="height:12px"></div>
     <input id="l-pass" type="password" placeholder="Password">
@@ -60,10 +69,10 @@ th{font-weight:600;color:#3d5577}
 
 <!-- ===== Meter Reader Home ===== -->
 <div id="scr-home" class="hidden">
-  <div class="hdr"><button class="back" onclick="logout()">←</button>Daily Report Details</div>
+  <div class="hdr"><div class="hin"><img class="hl" src="logo.png" alt=""><div class="ht">Daily Report<small id="h-name-r"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
   <div class="sheet">
     <div class="box">
-      <label style="margin-top:0">Date</label>
+      <label style="margin-top:0">Date <span id="r-last" class="muted"></span></label>
       <input id="r-date" type="date" onchange="loadHome()">
       <div class="row" style="margin-top:12px">
         <input id="r-spot" type="number" inputmode="numeric" placeholder="Spot Bill Count" oninput="updateProg()">
@@ -72,7 +81,7 @@ th{font-weight:600;color:#3d5577}
       <label>Daily Target</label>
       <div class="bar"><i id="r-bar"></i></div>
       <div id="r-prog" style="font-size:14px">Target: 0 | Completed: 0</div>
-      <div id="r-month" class="muted" style="margin-top:4px"></div>
+      <div id="r-month" class="stats"></div>
       <label>Remarks</label>
       <select id="r-remarks"><option value="">Reason for not meeting target</option></select>
       <div id="r-req" class="err"></div>
@@ -93,16 +102,26 @@ th{font-weight:600;color:#3d5577}
 
 <!-- ===== Admin ===== -->
 <div id="scr-admin" class="hidden">
-  <div class="hdr" style="padding-bottom:12px"><button class="back" onclick="logout()">←</button>Admin Dashboard</div>
+  <div class="hdr" style="padding-bottom:12px"><div class="hin wide"><img class="hl" src="logo.png" alt=""><div class="ht">Admin Dashboard<small id="h-name-a"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
   <div class="tabs">
-    <div class="on" onclick="adminTab('users',this)">Users</div>
+    <div class="on" onclick="adminTab('home',this)">Home</div>
+    <div onclick="adminTab('users',this)">Users</div>
     <div onclick="adminTab('remarks',this)">Remarks</div>
     <div onclick="adminTab('dispute',this)">Dispute</div>
     <div onclick="adminTab('report',this)">Report</div>
   </div>
   <div class="sheet" style="margin-top:0;border-radius:0;padding-top:14px">
 
-    <div id="a-users">
+    <div id="a-home">
+      <div class="box">
+        <h3>Reader Wise Summary</h3>
+        <div class="row"><div><label style="margin-top:0">From</label><input id="h-from" type="date"></div><div><label style="margin-top:0">To</label><input id="h-to" type="date"></div></div>
+        <button class="btn" onclick="loadSummary()">Show</button>
+        <div id="h-list" style="margin-top:12px;overflow-x:auto"></div>
+        <div class="muted" style="margin-top:8px">রেঞ্জে হয়েছে = নির্বাচিত তারিখের মধ্যে Spot Bill। মাসে মোট হয়েছে, %, Pending = "To" তারিখের মাসের হিসাব। Achieved/Fail = রিপোর্ট দেওয়া দিনগুলোর মধ্যে টার্গেট পূরণ/অপূরণ।</div>
+      </div>
+    </div>
+    <div id="a-users" class="hidden">
       <div class="box">
         <h3 id="u-title">নতুন ইউজার যোগ</h3>
         <div class="row">
@@ -167,7 +186,7 @@ th{font-weight:600;color:#3d5577}
 <div id="msg"></div>
 
 <script>
-var API_URL='https://script.google.com/macros/s/AKfycbwBnHJ8nEwq1OWtMYUH05gsRzdjphf5I0s9OI3ZkleHq2JJXzfSE5Yhm9-W0EIjogef/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbyRMiWXEbazFjCqBMnb6yrixmGuRj-rtnpRyGyyQr9eOjfe9SIH8cOUoRSFseSMADQf/exec'; // Apps Script Web App এর /exec লিংক
 var user=null, auth=null, users=[], target=0, remarkList=[];
 
 function $(id){return document.getElementById(id)}
@@ -190,8 +209,8 @@ function doLogin(){
   run('apiLogin',{mobile:mob,password:pass,name:val('l-name').trim()},function(r){
     if(!r.ok){toast(r.msg);return}
     user=r.user;auth={mobile:mob,password:pass};$('l-pass').value='';
-    if(user.role==='admin'){show('scr-admin');$('p-from').value=$('p-to').value=today();loadUsers();loadRemarks();loadDisputes()}
-    else{show('scr-home');loadHome()}
+    if(user.role==='admin'){show('scr-admin');$('h-name-a').textContent=user.name;var d=today();$('p-from').value=$('p-to').value=$('h-to').value=d;$('h-from').value=d.slice(0,8)+'01';adminTab('home',document.querySelector('.tabs div'));loadUsers();loadRemarks();loadDisputes()}
+    else{show('scr-home');$('h-name-r').textContent=user.name;$('r-date').value='';loadHome()}
   });
 }
 function logout(){user=null;auth=null;show('scr-login');loadInfo()}
@@ -204,9 +223,9 @@ function loadHome(){
     var sel=$('r-remarks');sel.innerHTML='<option value="">Reason for not meeting target</option>';
     d.settings.remarks.forEach(function(r){var o=document.createElement('option');o.textContent=r;sel.appendChild(o)});
     sel.value=d.remarks||'';
-    $('r-date').value=d.date;
+    $('r-date').value=d.date;$('r-last').textContent=d.lastDate?'(শেষ জমা: '+d.lastDate+')':'';
     $('r-spot').value=d.spotBillCount||'';$('r-unit').value=d.totalUnit||'';
-    $('r-month').textContent=d.monthlyWork>0?'মাসিক কাজ: '+d.monthlyWork+' | এ মাসে সম্পন্ন: '+d.monthDone+' ('+d.monthPercent+'%)':'';
+    $('r-month').innerHTML=d.monthlyWork>0?'<div>মাসিক কাজ<b>'+d.monthlyWork+'</b></div><div>সম্পন্ন ('+d.monthPercent+'%)<b>'+d.monthDone+'</b></div><div>বাকি<b>'+Math.max(0,d.monthlyWork-d.monthDone)+'</b></div>':'';
     updateProg();
   });
 }
@@ -214,6 +233,10 @@ function updateProg(){
   var s=Number(val('r-spot'))||0, p=target>0?Math.min(100,Math.round(s/target*100)):0;
   $('r-bar').style.width=p+'%';
   $('r-prog').textContent='Target: '+target+' | Completed: '+s;
+  var sel=$('r-remarks'),met=target>0&&s>=target,has=null;
+  [].forEach.call(sel.options,function(o){if(o.value==='Achieved')has=o});
+  if(met){if(!has){has=document.createElement('option');has.textContent='Achieved';sel.appendChild(has)}sel.value='Achieved';sel.disabled=true}
+  else{if(has)has.remove();sel.disabled=false}
   $('r-req').textContent=(target>0&&s<target)?'টার্গেট পূরণ হয়নি — Remarks সিলেক্ট করা বাধ্যতামূলক':'';
 }
 function saveReport(){
@@ -228,11 +251,23 @@ function saveDispute(){
   });
 }
 
+function loadSummary(){
+  var f=val('h-from'),t=val('h-to')||f;
+  if(!f){toast('From তারিখ দিন');return}
+  if(f>t){toast('From তারিখ To-এর আগে হতে হবে');return}
+  run('adminSummary',{from:f,to:t},function(r){
+    var h='<table><tr><th>রিডার</th><th>মাসিক কাজ</th><th>দৈনিক টার্গেট</th><th>রেঞ্জে হয়েছে</th><th>মাসে মোট হয়েছে</th><th>%</th><th>Pending</th><th>Achieved দিন</th><th>Fail দিন</th></tr>';
+    r.users.forEach(function(u){
+      h+='<tr><td>'+esc(u.name)+'<br><span class="muted">'+u.mobile+'</span></td><td>'+u.monthlyWork+'</td><td>'+u.dailyTarget+'</td><td>'+u.spot+'</td><td>'+u.monthDone+'</td><td><b>'+u.percent+'%</b></td><td style="color:'+(u.pending>0?'var(--red)':'var(--green)')+'"><b>'+u.pending+'</b></td><td>'+u.ach+'</td><td>'+u.fail+'</td></tr>'});
+    $('h-list').innerHTML=r.users.length?h+'</table>':'<span class="muted">কোনো রিডার নেই</span>';
+  });
+}
+
 /* ---------- Admin tabs ---------- */
 function adminTab(t,el){
   document.querySelectorAll('.tabs div').forEach(function(d){d.classList.remove('on')});el.classList.add('on');
-  ['users','remarks','dispute','report'].forEach(function(x){$('a-'+x).classList.toggle('hidden',x!==t)});
-  if(t==='users')loadUsers();if(t==='remarks')loadRemarks();if(t==='dispute')loadDisputes();
+  ['home','users','remarks','dispute','report'].forEach(function(x){$('a-'+x).classList.toggle('hidden',x!==t)});
+  if(t==='home')loadSummary();if(t==='users')loadUsers();if(t==='remarks')loadRemarks();if(t==='dispute')loadDisputes();
 }
 
 /* ---------- Admin: Users ---------- */
