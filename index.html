@@ -5,52 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meter &amp; Bill Manager</title>
 <link rel="icon" href="logo.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--navy:#12264a;--blue:#2b6cc4;--bg:#e6f0fc;--line:#9db4d3;--ink:#12264a;--green:#2e9e5b;--red:#d93a49}
+:root{--navy:#12264a;--blue:#2b6cc4;--bg:#e6f0fc;--ink:#12264a;--green:#2e9e5b;--red:#d93a49}
 *{box-sizing:border-box;font-family:Roboto,system-ui,'Noto Sans Bengali',sans-serif}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink)}
-.sheet{background:var(--bg);border-radius:22px 22px 0 0;margin:-20px auto 0;max-width:480px;padding:14px 14px 30px;position:relative}
-#scr-admin .sheet{max-width:1040px}
-.box{background:#f7faff;border-radius:14px;padding:14px;margin-bottom:14px}
-h3{margin:0 0 10px;font-size:18px}
-label{display:block;font-size:14px;font-weight:600;margin:10px 0 5px}
-input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--navy);border-radius:10px;font-size:15px;background:transparent;color:var(--ink)}
-input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}
-input[readonly]{opacity:.6}
-.btn{width:100%;padding:13px;border:0;border-radius:24px;font-size:16px;font-weight:600;color:#fff;background:var(--blue);margin-top:12px;cursor:pointer;box-shadow:0 2px 6px rgba(43,108,196,.35)}
-.btn.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--navy);box-shadow:none}
-.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
-.muted{font-size:12px;color:#58708f}
-.err{font-size:12px;color:var(--red);margin-top:4px;min-height:14px}
-.bar{height:10px;border-radius:6px;background:#cfd9e6;overflow:hidden;margin:6px 0}
-.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s}
-.logo{width:76px;height:76px;border-radius:18px;background:#d6e3f5;margin:6px auto 10px;display:flex;align-items:center;justify-content:center;font-size:38px}
-.tabs{display:flex;justify-content:center;background:var(--navy);padding:0 6px}
-.tabs div{flex:1;max-width:170px;text-align:center;padding:10px 2px 12px;color:#9fb4d6;font-size:13px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent}
-.tabs div.on{color:#fff;border-color:#fff}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{border-bottom:1px solid #cfdcee;padding:7px 4px;text-align:left;vertical-align:middle}
-th{font-weight:600;color:#3d5577}
-.chip{display:inline-flex;align-items:center;gap:6px;background:#d6e3f5;border-radius:16px;padding:6px 6px 6px 12px;margin:4px 6px 0 0;font-size:14px}
-.chip button{border:0;background:var(--navy);color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;line-height:18px}
-.link{border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer;font-size:13px}
-.opt{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:15px}
-.opt input{width:20px;height:20px;accent-color:var(--blue);padding:0}
-.pill{font-size:11px;padding:2px 8px;border-radius:10px;background:#d6e3f5}
-.pill.admin{background:var(--navy);color:#fff}
-.hdr{background:var(--navy);color:#fff;padding:14px 16px 34px}
+.hdr{background:var(--navy);color:#fff;padding:14px 16px 12px}
 .hin{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px}.hin.wide{max-width:1040px}
 .hl{width:40px;height:40px;border-radius:9px;background:#fff;object-fit:contain;flex:none}
 .ht{flex:1;min-width:0;font-size:18px;font-weight:600;line-height:1.25}
 .ht small{display:block;font-size:13px;font-weight:400;color:#b7c9e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .out{background:transparent;border:1.5px solid #8fa9d4;color:#fff;border-radius:18px;padding:6px 14px;font-size:14px;cursor:pointer}
+.tabs{display:flex;justify-content:center;gap:4px;padding:6px 6px 0;background:var(--navy)}
+.tabs div{flex:1;max-width:170px;text-align:center;padding:10px 2px 11px;color:#fff;background:var(--c);opacity:.6;border-radius:10px 10px 0 0;font-size:13px;font-weight:600;cursor:pointer}
+.tabs div.on{opacity:1;box-shadow:inset 0 -4px 0 rgba(255,255,255,.9)}
+.sheet{background:var(--bg);margin:0 auto;max-width:480px;padding:14px 14px 30px}
+#scr-admin .sheet{max-width:1040px}
+.box{background:#f7faff;border-radius:14px;padding:14px;margin-bottom:14px}
+h3{margin:0 0 10px;font-size:18px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1.5px solid var(--navy);border-radius:10px;font-size:15px;background:transparent;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}
+input[readonly]{opacity:.6}
+input.sm{width:80px;padding:8px;text-align:center}
+.btn{width:100%;padding:13px;border:0;border-radius:24px;font-size:16px;font-weight:600;color:#fff;background:var(--blue);margin-top:12px;cursor:pointer;box-shadow:0 2px 6px rgba(43,108,196,.35)}
+.btn.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--navy);box-shadow:none}
+.btn.red{background:var(--red);box-shadow:none}.btn.green{background:var(--green)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.muted{font-size:12px;color:#58708f}
+.err{font-size:12px;color:var(--red);margin-top:4px;min-height:14px}
+.bar{height:10px;border-radius:6px;background:#cfd9e6;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #cfdcee;padding:7px 4px;text-align:left;vertical-align:middle}
+th{font-weight:600;color:#3d5577}
+.rep th,.rep td,#u-list th,#u-list td,#tg-list th,#tg-list td,#tg-ent th,#tg-ent td,.ctr th,.ctr td{text-align:center}
+td.good,tr.good td{background:#d9f2e3;color:#146c3b;font-weight:600}
+td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 .stats{display:flex;gap:8px;margin-top:10px}
 .stats div{flex:1;background:#d6e3f5;border-radius:10px;padding:8px 4px;text-align:center;font-size:12px}
 .stats b{display:block;font-size:20px}
-@media(min-width:900px){#a-users:not(.hidden){display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}}
-#h-list th,#h-list td,#dp-list th,#dp-list td,#u-list th,#u-list td{text-align:center;vertical-align:middle}
-.hidden{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#d6e3f5;border-radius:16px;padding:6px 6px 6px 12px;margin:4px 6px 0 0;font-size:14px}
+.chip button{border:0;background:var(--navy);color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;line-height:18px}
+.link{border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer;font-size:13px}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:15px}
+.opt input{width:20px;height:20px;accent-color:var(--blue);padding:0}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px;background:#d6e3f5}.pill.admin{background:var(--navy);color:#fff}
+.st{display:inline-block;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:600}
+.sw{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.tgl{position:relative;width:46px;height:26px;flex:none;margin:0}.tgl input{opacity:0;width:0;height:0}
+.tgl span{position:absolute;inset:0;background:#c9d6e8;border-radius:26px;transition:.2s}
+.tgl span:before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.tgl input:checked+span{background:var(--green)}.tgl input:checked+span:before{left:23px}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#22313f;color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;display:none;z-index:9;max-width:90%;text-align:center}
+@media(min-width:900px){#a-users:not(.hidden){display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -68,67 +77,88 @@ th{font-weight:600;color:#3d5577}
   </div>
 </div>
 
-<!-- ===== Meter Reader Home ===== -->
+<!-- ===== Meter Reader ===== -->
 <div id="scr-home" class="hidden">
-  <div class="hdr"><div class="hin"><img class="hl" src="logo.png" alt=""><div class="ht">Daily Report<small id="h-name-r"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
+  <div class="hdr"><div class="hin"><img class="hl" src="logo.png" alt=""><div class="ht">Meter Reader<small id="h-name-r"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
+  <div class="tabs">
+    <div class="on" data-t="daily" style="--c:#2b6cc4" onclick="rTab('daily')">Daily Report</div>
+    <div data-t="dash" style="--c:#2e9e5b" onclick="rTab('dash')">Dashboard</div>
+    <div data-t="disp" style="--c:#e07b00" onclick="rTab('disp')">Bill Dispute</div>
+  </div>
   <div class="sheet">
-    <div class="box">
-      <label style="margin-top:0">Date <span id="r-last" class="muted"></span></label>
-      <input id="r-date" type="date" onchange="loadHome()">
-      <div class="row" style="margin-top:12px">
-        <input id="r-spot" type="number" inputmode="numeric" placeholder="Spot Bill Count" oninput="updateProg()">
-        <input id="r-unit" type="number" inputmode="numeric" placeholder="Total Unit">
+    <div id="r-daily">
+      <div class="box">
+        <label style="margin-top:0">Date <span id="r-last" class="muted"></span></label>
+        <input id="r-date" type="date" onchange="loadHome(false)">
+        <label>Billing Month</label>
+        <input id="r-bm" type="month" onchange="loadHome(true)">
+        <div class="row" style="margin-top:12px">
+          <input id="r-spot" type="number" inputmode="numeric" placeholder="Spot Bill Count" oninput="updateProg()">
+          <input id="r-unit" type="number" inputmode="numeric" placeholder="Total Unit">
+        </div>
+        <label>Daily Target</label>
+        <div class="bar"><i id="r-bar"></i></div>
+        <div id="r-prog" style="font-size:14px">Target: 0 | Completed: 0</div>
+        <div id="r-month" class="stats"></div>
+        <label>Remarks</label>
+        <select id="r-remarks"><option value="">Reason for not meeting target</option></select>
+        <div id="r-req" class="err"></div>
+        <button class="btn" onclick="saveReport()">Submit</button>
       </div>
-      <label>Daily Target</label>
-      <div class="bar"><i id="r-bar"></i></div>
-      <div id="r-prog" style="font-size:14px">Target: 0 | Completed: 0</div>
-      <div id="r-month" class="stats"></div>
-      <label>Remarks</label>
-      <select id="r-remarks"><option value="">Reason for not meeting target</option></select>
-      <div id="r-req" class="err"></div>
-      <button class="btn" onclick="saveReport()">Submit</button>
     </div>
-    <div class="box">
-      <h3>Bill Dispute</h3>
-      <select id="d-type"><option value="">Select Dispute Type</option><option>Bill Delete</option><option>Bill Not Print</option></select>
-      <div class="row" style="margin-top:12px">
-        <input id="d-inst" inputmode="numeric" placeholder="Installation No (Numeric)">
-        <input id="d-read" inputmode="numeric" placeholder="Present Reading">
+    <div id="r-dash" class="hidden">
+      <div class="box">
+        <h3>My Dashboard</h3>
+        <div class="row" style="align-items:end"><div><label style="margin-top:0">Billing Month</label><input id="rd-bm" type="month" onchange="loadDash()"></div><button class="btn" style="margin-top:0;flex:0 0 110px" onclick="loadDash()">Refresh</button></div>
+        <div id="rd-stats" class="stats"></div>
+        <div class="muted" style="margin-top:8px"><b style="color:var(--green)">সবুজ</b> = টার্গেট পূরণ, <b style="color:var(--red)">লাল</b> = টার্গেটের কম</div>
+        <div id="rd-list" class="ctr" style="overflow-x:auto;margin-top:8px"></div>
       </div>
-      <input id="d-rem" style="margin-top:12px" placeholder="Remarks">
-      <button class="btn" onclick="saveDispute()">Submit Dispute</button>
+    </div>
+    <div id="r-disp" class="hidden">
+      <div class="box">
+        <h3>Bill Dispute</h3>
+        <select id="d-type"><option value="">Select Dispute Type</option><option>Bill Delete</option><option>Bill Not Print</option></select>
+        <div class="row" style="margin-top:12px">
+          <input id="d-inst" inputmode="numeric" placeholder="Installation No (Numeric)">
+          <input id="d-read" inputmode="numeric" placeholder="Present Reading">
+        </div>
+        <input id="d-rem" style="margin-top:12px" placeholder="Remarks">
+        <button class="btn" onclick="saveDispute()">Submit Dispute</button>
+      </div>
+      <div class="box">
+        <h3>আমার Dispute তালিকা</h3>
+        <div class="row" style="align-items:end"><div><label style="margin-top:0">Month</label><input id="rm-m" type="month" onchange="loadMyDisp()"></div><button class="btn" style="margin-top:0;flex:0 0 110px" onclick="loadMyDisp()">Refresh</button></div>
+        <div id="rmy-list" class="ctr" style="overflow-x:auto;margin-top:10px"></div>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- ===== Admin ===== -->
 <div id="scr-admin" class="hidden">
-  <div class="hdr" style="padding-bottom:12px"><div class="hin wide"><img class="hl" src="logo.png" alt=""><div class="ht">Admin Dashboard<small id="h-name-a"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
+  <div class="hdr"><div class="hin wide"><img class="hl" src="logo.png" alt=""><div class="ht">Admin Dashboard<small id="h-name-a"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
   <div class="tabs">
-    <div class="on" onclick="adminTab('home',this)">Home</div>
-    <div onclick="adminTab('users',this)">Users</div>
-    <div onclick="adminTab('remarks',this)">Settings</div>
-    <div onclick="adminTab('dispute',this)">Dispute</div>
-    <div onclick="adminTab('report',this)">Report</div>
+    <div class="on" data-t="home" style="--c:#2b6cc4" onclick="adminTab('home')">Home</div>
+    <div data-t="users" style="--c:#7b4bc4" onclick="adminTab('users')">Users</div>
+    <div data-t="target" style="--c:#e07b00" onclick="adminTab('target')">Target</div>
+    <div data-t="dispute" style="--c:#d93a49" onclick="adminTab('dispute')">Dispute</div>
+    <div data-t="report" style="--c:#2e9e5b" onclick="adminTab('report')">Report</div>
+    <div data-t="settings" style="--c:#5b6b82" onclick="adminTab('settings')">Settings</div>
   </div>
-  <div class="sheet" style="margin-top:0;border-radius:0;padding-top:14px">
+  <div class="sheet">
 
     <div id="a-home">
       <div class="box">
         <h3>Reader Wise Summary</h3>
         <div class="row"><div><label style="margin-top:0">From</label><input id="h-from" type="date"></div><div><label style="margin-top:0">To</label><input id="h-to" type="date"></div></div>
+        <label>Billing Month (ঐচ্ছিক)</label><input id="h-bm" type="month">
         <button class="btn" onclick="loadSummary()">Show</button>
-        <div id="h-list" style="margin-top:12px;overflow-x:auto"></div>
-        <div class="muted" style="margin-top:8px">মোট হয়েছে = From–To এর মধ্যে যেকোনো তারিখের Spot Bill যোগফল। % ও Pending = রিডারের মোট কাজের হিসাবে। Achieved/Fail = রিপোর্ট দেওয়া দিনগুলোর মধ্যে টার্গেট পূরণ/অপূরণ।</div>
+        <div id="h-out" class="rep" style="margin-top:12px"></div>
       </div>
     </div>
+
     <div id="a-users" class="hidden">
-      <div>
-      <div class="box">
-        <h3>কর্মদিবস (সবার জন্য)</h3>
-        <div class="row"><input id="g-days" type="number" inputmode="numeric" placeholder="26"><button class="btn" style="margin-top:0" onclick="saveDays()">Apply</button></div>
-        <div class="muted" style="margin-top:6px">এটা সব ইউজারের একই হয়ে যাবে। Apply করলে আগে আলাদা করা দিনসহ সবার একই হবে; এরপর কারও বাড়াতে হলে তার Edit এ গিয়ে বদলান।</div>
-      </div>
       <div class="box">
         <h3 id="u-title">নতুন ইউজার যোগ</h3>
         <div class="row">
@@ -139,45 +169,48 @@ th{font-weight:600;color:#3d5577}
           <div><label>পাসওয়ার্ড</label><input id="u-pass" placeholder="পাসওয়ার্ড"></div>
           <div><label>Role</label><select id="u-role"><option value="reader">Meter Reader</option><option value="admin">Admin</option></select></div>
         </div>
-        <label>কোন মাসের কাজ</label><input id="u-month" type="month">
-        <div class="row">
-          <div><label>মাসিক মোট কাজ</label><input id="u-monthly" type="number" inputmode="numeric" placeholder="0" oninput="previewT()"></div>
-          <div><label>মাসে কত দিন কাজ</label><input id="u-days" type="number" inputmode="numeric" placeholder="26" oninput="previewT()"></div>
-        </div>
-        <div id="u-prev" class="muted" style="margin-top:8px">দৈনিক টার্গেট = মাসিক কাজ ÷ কর্মদিবস</div>
-        <label class="opt" id="u-act-wrap" style="margin-bottom:0"><input type="checkbox" id="u-active" checked> অ্যাকাউন্ট সক্রিয়</label>
+        <label class="opt"><input type="checkbox" id="u-active" checked> অ্যাকাউন্ট সক্রিয়</label>
         <button class="btn" id="u-save" onclick="saveUser()">Save User</button>
         <button class="btn ghost hidden" id="u-cancel" onclick="resetUserForm()">Cancel</button>
         <button class="btn ghost hidden" id="u-reset" onclick="resetPass()">Reset Password (উপরের পাসওয়ার্ড ঘরের মান)</button>
         <button class="btn ghost hidden" id="u-del" style="color:var(--red);border-color:var(--red)" onclick="delUser()">Delete User</button>
       </div>
-      </div>
       <div class="box"><h3>ইউজার তালিকা</h3><div id="u-list" style="overflow-x:auto"></div></div>
     </div>
 
-    <div id="a-remarks" class="hidden">
+    <div id="a-target" class="hidden">
       <div class="box">
-        <h3>Admin Email</h3>
-        <div class="muted">রিপোর্ট ও নোটিফিকেশন এই ইমেলে যাবে।</div>
-        <input id="em-val" type="email" placeholder="admin@gmail.com" style="margin-top:10px">
-        <button class="btn" onclick="saveEmail()">Save Email</button>
-      </div>
-      <div class="box">
-        <h3>Remarks অপশন</h3>
-        <div class="muted">মিটার রিডার টার্গেট পূরণ না হলে এই তালিকা থেকে সিলেক্ট করবে।</div>
-        <div class="row" style="margin-top:10px;align-items:center">
-          <input id="rm-new" placeholder="নতুন Remark লিখুন" style="flex:3">
-          <button class="btn" style="flex:1;margin-top:0;padding:12px" onclick="addRemark()">Add</button>
+        <h3>Reader Wise Target</h3>
+        <div class="row" style="align-items:end">
+          <div><label style="margin-top:0">Billing Month</label><input id="tg-m" type="month" onchange="loadTarget()"></div>
+          <div><label style="margin-top:0">কর্মদিবস (সবার জন্য)</label><input id="tg-days" type="number" inputmode="numeric" value="26"></div>
+          <button class="btn" style="margin-top:0;flex:0 0 90px;padding:12px 4px" onclick="applyDays()">Apply</button>
         </div>
-        <div id="rm-list" style="margin-top:10px"></div>
+        <div id="tg-list" style="overflow-x:auto;margin-top:12px"></div>
+        <div class="row"><button class="btn green" onclick="saveTargets()">Save Targets</button><button class="btn ghost" onclick="loadTarget()">⟳ Refresh</button></div>
+      </div>
+      <div id="te-box" class="box hidden">
+        <h3>এন্ট্রি এডিট — <span id="te-t"></span></h3>
+        <div class="row"><div><label style="margin-top:0">Spot Bill</label><input id="te-spot" type="number"></div><div><label style="margin-top:0">Total Unit</label><input id="te-unit" type="number"></div></div>
+        <div class="row"><div><label>Billing Month</label><input id="te-bm" type="month"></div><div><label>Remarks</label><input id="te-rem"></div></div>
+        <div class="row"><button class="btn green" onclick="saveEnt()">Update</button><button class="btn ghost" onclick="$('te-box').classList.add('hidden')">Cancel</button></div>
+      </div>
+      <div class="box"><h3>Daily এন্ট্রি (রিডাররা জমা দিলে এখানে আসে)</h3><div id="tg-ent" style="overflow-x:auto"></div></div>
+      <div class="box">
+        <h3>Data Reset</h3>
+        <div class="muted">অ্যাপ থেকে সব Target ও Daily এন্ট্রি মুছে যাবে। Google Sheet ও Report ট্যাবের ডেটা থাকবে। এরপর উপরে নতুন করে মাস, কাজ ও দিন সেট করুন।</div>
+        <button class="btn red" onclick="resetData()">Data Reset</button>
       </div>
     </div>
 
     <div id="a-dispute" class="hidden">
       <div class="box">
         <h3>Bill Dispute Resolution</h3>
-        <select id="dp-filter" onchange="loadDisputes()"><option value="">সব</option><option>Pending</option><option>Solved</option><option>SM Pending</option></select>
-        <div id="dp-list" style="margin-top:12px;overflow-x:auto"></div>
+        <div class="row">
+          <select id="dp-filter" onchange="loadDisputes()"><option value="">সব Status</option><option>Request Progress</option><option>SM Pending</option><option>Solved</option><option>Pending</option></select>
+          <input id="dp-m" type="month" onchange="loadDisputes()">
+        </div>
+        <div id="dp-list" class="ctr" style="margin-top:12px;overflow-x:auto"></div>
       </div>
     </div>
 
@@ -185,6 +218,8 @@ th{font-weight:600;color:#3d5577}
       <div class="box">
         <h3>Report Generator</h3>
         <div class="row"><div><label style="margin-top:0">From</label><input id="p-from" type="date"></div><div><label style="margin-top:0">To</label><input id="p-to" type="date"></div></div>
+        <label>Billing Month</label><input id="p-bm" type="month">
+        <div class="muted">Date range, Billing Month — একটি বা দুটোই দিতে পারেন; ফাঁকা রাখলে সব।</div>
         <label class="opt"><input type="radio" name="pk" value="all_percent" checked> All Meter Reader Wise %</label>
         <label class="opt"><input type="radio" name="pk" value="all_dispute"> Reader Wise Bill Dispute</label>
         <label class="opt"><input type="radio" name="pk" value="single_percent"> Single Reader Wise %</label>
@@ -192,8 +227,28 @@ th{font-weight:600;color:#3d5577}
         <label class="opt"><input type="radio" name="pk" value="single_daily"> Single Reader Date Wise Details</label>
         <label>Single Reader হলে রিডার সিলেক্ট করুন</label>
         <select id="p-mob"></select>
-        <button class="btn" onclick="pdf()">Generate PDF Report</button>
-        <div class="muted" style="margin-top:8px">PDF ডাউনলোড হবে এবং Admin-এর ইমেলেও যাবে।</div>
+        <button class="btn" onclick="genReport()">View Report</button>
+      </div>
+      <div id="p-dl" class="row hidden" style="margin-bottom:14px"><button class="btn green" style="margin-top:0" onclick="dlPdf()">⬇ Download PDF</button><button class="btn green" style="margin-top:0" onclick="dlXls()">⬇ Download Excel</button></div>
+      <div id="p-out" class="box rep hidden"></div>
+    </div>
+
+    <div id="a-settings" class="hidden">
+      <div class="box">
+        <h3>Admin Email</h3>
+        <input id="em-val" type="email" placeholder="admin@gmail.com">
+        <div class="sw"><b>Admin ইমেলে মেইল পাঠানো</b><label class="tgl"><input type="checkbox" id="em-on" checked><span></span></label></div>
+        <div class="muted" style="margin-top:6px">বন্ধ থাকলে নোটিফিকেশন ও PDF কোনো মেইলই যাবে না।</div>
+        <button class="btn" onclick="saveEmail()">Save</button>
+      </div>
+      <div class="box">
+        <h3>Remarks অপশন</h3>
+        <div class="muted">টার্গেট পূরণ না হলে রিডার এই তালিকা থেকে সিলেক্ট করবে।</div>
+        <div class="row" style="margin-top:10px;align-items:center">
+          <input id="rm-new" placeholder="নতুন Remark লিখুন" style="flex:3">
+          <button class="btn" style="flex:1;margin-top:0;padding:12px" onclick="addRemark()">Add</button>
+        </div>
+        <div id="rm-list" style="margin-top:10px"></div>
       </div>
     </div>
   </div>
@@ -202,190 +257,253 @@ th{font-weight:600;color:#3d5577}
 <div id="msg"></div>
 
 <script>
-var API_URL='https://script.google.com/macros/s/AKfycbxh9LEDB9oNCdPUMtIQxPSm7ka_a1mCPcnwGYzSoLkyVD3KKysNny94yQ1Ulnh0zIxt/exec'; // Apps Script Web App এর /exec লিংক
-var user=null, auth=null, users=[], target=0, remarkList=[], gDays=26;
+var API_URL='https://script.google.com/macros/s/AKfycbysSIVRtd7uCx4ARh35GdyfJf8pbnhoeWiJG1A3NgzITFPmuo-ngdsT1P4aUx3EVcf5/exec'; // Apps Script Web App এর /exec লিংক
+var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],editEnt_=null;
+const $=id=>document.getElementById(id), val=id=>$(id).value;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtM=m=>{if(!m)return'—';const a=m.split('-');return MN[a[1]-1]+' '+a[0]};
+const toast=t=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',2800)};
+const show=id=>['scr-login','scr-home','scr-admin'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const stat=(w,done,l)=>'<div>কাজ ('+l+')<b>'+w+'</b></div><div>সম্পন্ন ('+Math.round(done/w*100)+'%)<b>'+done+'</b></div><div>বাকি<b>'+Math.max(0,w-done)+'</b></div>';
+const SC={'Solved':'#d9f2e3','SM Pending':'#fff0c7','Request Progress':'#d6e3f5','Pending':'#e5e7eb'};
+const badge=s=>'<span class="st" style="background:'+(SC[s]||'#e5e7eb')+'">'+esc(s)+'</span>';
 
-function $(id){return document.getElementById(id)}
-function val(id){return $(id).value}
-function fmtM(m){if(!m)return'—';var a=m.split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][a[1]-1]+' '+a[0]}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function toast(t){var m=$('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},2800)}
-function show(id){['scr-login','scr-home','scr-admin'].forEach(function(s){$(s).classList.add('hidden')});$(id).classList.remove('hidden')}
-function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function run(fn,arg,cb){
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,arg:arg,auth:auth})})
-    .then(function(r){return r.json()})
-    .then(function(j){if(!j.ok){toast('ত্রুটি: '+j.error);return}cb(j.data)})
-    .catch(function(){toast('নেটওয়ার্ক বা API লিংকে সমস্যা')});
+    .then(r=>r.json()).then(j=>{if(!j.ok){toast('ত্রুটি: '+j.error);return}cb(j.data)})
+    .catch(()=>toast('নেটওয়ার্ক বা API লিংকে সমস্যা'));
+}
+function setTab(scr,pre,list,t){
+  document.querySelectorAll('#'+scr+' .tabs div').forEach(d=>d.classList.toggle('on',d.dataset.t===t));
+  list.forEach(x=>$(pre+x).classList.toggle('hidden',x!==t));
 }
 
-/* ---------- Login ---------- */
+/* ---------- Login / Session (লগআউট শুধু বাটন চাপলে) ---------- */
+function loadInfo(){run('appInfo',{},i=>{$('l-first').classList.toggle('hidden',!i.firstRun);$('l-note').classList.toggle('hidden',!i.firstRun)})}
 function doLogin(){
-  var mob=val('l-mob').trim(), pass=val('l-pass');
+  const mob=val('l-mob').trim(),pass=val('l-pass');
   if(mob.length!==10||!pass){toast('মোবাইল ও পাসওয়ার্ড দিন');return}
-  run('apiLogin',{mobile:mob,password:pass,name:val('l-name').trim()},function(r){
-    if(!r.ok){toast(r.msg);return}
-    user=r.user;auth={mobile:mob,password:pass};$('l-pass').value='';
-    if(user.role==='admin'){show('scr-admin');$('h-name-a').textContent=user.name;var d=today();$('p-from').value=$('p-to').value=$('h-to').value=d;$('h-from').value=d.slice(0,8)+'01';adminTab('home',document.querySelector('.tabs div'));loadUsers();loadRemarks();loadDisputes()}
-    else{show('scr-home');$('h-name-r').textContent=user.name;$('r-date').value='';loadHome()}
-  });
+  run('apiLogin',{mobile:mob,password:pass,name:val('l-name').trim()},r=>{if(!r.ok){toast(r.msg);return}$('l-pass').value='';enter(r,mob,pass)});
 }
-function logout(){user=null;auth=null;show('scr-login');loadInfo()}
-function loadInfo(){run('appInfo',{},function(i){$('l-first').classList.toggle('hidden',!i.firstRun);$('l-note').classList.toggle('hidden',!i.firstRun)})}
+function autoLogin(){
+  let a=null;try{a=JSON.parse(localStorage.getItem('mbm'))}catch(e){}
+  if(!a){loadInfo();return}
+  run('apiLogin',{mobile:a.mobile,password:a.password,name:''},r=>{if(r.ok)enter(r,a.mobile,a.password);else{try{localStorage.removeItem('mbm')}catch(e){}loadInfo()}});
+}
+function enter(r,mob,pass){
+  user=r.user;auth={mobile:mob,password:pass};
+  try{localStorage.setItem('mbm',JSON.stringify(auth))}catch(e){}
+  const d=today();
+  if(user.role==='admin'){
+    show('scr-admin');$('h-name-a').textContent=user.name;
+    $('h-to').value=d;$('h-from').value=d.slice(0,8)+'01';$('tg-m').value=d.slice(0,7);
+    adminTab('home');loadUsers();
+  }else{
+    show('scr-home');$('h-name-r').textContent=user.name;
+    $('rd-bm').value=d.slice(0,7);$('r-date').value='';
+    rTab('daily');
+  }
+}
+function logout(){
+  user=null;auth=null;try{localStorage.removeItem('mbm')}catch(e){}
+  show('scr-login');loadInfo();
+}
 
-/* ---------- Meter Reader ---------- */
-function loadHome(){
-  run('getHomeData',{mobile:user.mobile,date:val('r-date')},function(d){
+/* ---------- Reader ---------- */
+function rTab(t){
+  setTab('scr-home','r-',['daily','dash','disp'],t);
+  if(t==='daily')loadHome(false);if(t==='dash')loadDash();if(t==='disp')loadMyDisp();
+}
+function loadHome(keepBm){
+  $('r-date').max=today();
+  run('getHomeData',{date:val('r-date'),bm:keepBm?val('r-bm'):''},d=>{
     target=d.target;
-    var sel=$('r-remarks');sel.innerHTML='<option value="">Reason for not meeting target</option>';
-    d.settings.remarks.forEach(function(r){var o=document.createElement('option');o.textContent=r;sel.appendChild(o)});
+    const sel=$('r-remarks');
+    sel.innerHTML='<option value="">Reason for not meeting target</option>'+d.settings.remarks.map(r=>'<option>'+esc(r)+'</option>').join('');
     sel.value=d.remarks||'';
-    $('r-date').value=d.date;$('r-last').textContent=d.lastDate?'(শেষ জমা: '+d.lastDate+')':'';
-    $('r-spot').value=d.spotBillCount||'';$('r-unit').value=d.totalUnit||'';
-    $('r-month').innerHTML=d.monthlyWork>0?'<div>'+(d.workMonth?'কাজ ('+fmtM(d.workMonth)+')':'মাসিক কাজ')+'<b>'+d.monthlyWork+'</b></div><div>সম্পন্ন ('+d.monthPercent+'%)<b>'+d.monthDone+'</b></div><div>বাকি<b>'+Math.max(0,d.monthlyWork-d.monthDone)+'</b></div>':'';
+    $('r-date').value=d.date;$('r-bm').value=d.bm;
+    $('r-last').textContent=d.lastDate?'(শেষ জমা: '+d.lastDate+')':'';
+    $('r-spot').value=d.spot||'';$('r-unit').value=d.unit||'';
+    $('r-month').innerHTML=d.work>0?stat(d.work,d.done,fmtM(d.bm)):'';
     updateProg();
   });
 }
 function updateProg(){
-  var s=Number(val('r-spot'))||0, p=target>0?Math.min(100,Math.round(s/target*100)):0;
+  const s=Number(val('r-spot'))||0,p=target>0?Math.min(100,Math.round(s/target*100)):0;
   $('r-bar').style.width=p+'%';
   $('r-prog').textContent='Target: '+target+' | Completed: '+s;
-  var sel=$('r-remarks'),met=target>0&&s>=target,has=null;
-  [].forEach.call(sel.options,function(o){if(o.value==='Achieved')has=o});
+  const sel=$('r-remarks'),met=target>0&&s>=target;let has=null;
+  [].forEach.call(sel.options,o=>{if(o.value==='Achieved')has=o});
   if(met){if(!has){has=document.createElement('option');has.textContent='Achieved';sel.appendChild(has)}sel.value='Achieved';sel.disabled=true}
   else{if(has)has.remove();sel.disabled=false}
   $('r-req').textContent=(target>0&&s<target)?'টার্গেট পূরণ হয়নি — Remarks সিলেক্ট করা বাধ্যতামূলক':'';
 }
 function saveReport(){
-  run('submitReport',{mobile:user.mobile,date:val('r-date'),spotBillCount:val('r-spot'),totalUnit:val('r-unit'),remarks:val('r-remarks')},
-    function(r){toast(r.msg);if(r.ok)loadHome()});
+  run('submitReport',{date:val('r-date'),bm:val('r-bm'),spotBillCount:val('r-spot'),totalUnit:val('r-unit'),remarks:val('r-remarks')},r=>{toast(r.msg);if(r.ok)loadHome(true)});
+}
+function loadDash(){
+  run('getDashboard',{bm:val('rd-bm')},r=>{
+    $('rd-stats').innerHTML=r.stats.work>0?stat(r.stats.work,r.stats.done,fmtM(r.stats.bm)):'';
+    $('rd-list').innerHTML=r.rows.length?'<table><tr><th>Date</th><th>Bill Month</th><th>Spot Bill</th><th>Unit</th><th>Target</th><th>Remarks</th></tr>'+
+      r.rows.map(x=>'<tr class="'+(x.target>0?(x.spot>=x.target?'good':'bad'):'')+'"><td>'+x.date+'</td><td>'+fmtM(x.bm)+'</td><td>'+x.spot+'</td><td>'+x.unit+'</td><td>'+(x.target||'—')+'</td><td>'+esc(x.remarks)+'</td></tr>').join('')+'</table>':'<span class="muted">কোনো এন্ট্রি নেই</span>';
+  });
 }
 function saveDispute(){
   if(!val('d-type')){toast('Dispute Type সিলেক্ট করুন');return}
-  run('submitDispute',{mobile:user.mobile,date:val('r-date'),installationNo:val('d-inst'),presentReading:val('d-read'),
-    remarks:val('d-type')+(val('d-rem')?' — '+val('d-rem'):'')},function(r){
-    toast(r.msg);if(r.ok){$('d-inst').value='';$('d-read').value='';$('d-rem').value='';$('d-type').value=''}
+  run('submitDispute',{date:today(),installationNo:val('d-inst'),presentReading:val('d-read'),remarks:val('d-type')+(val('d-rem')?' — '+val('d-rem'):'')},r=>{
+    toast(r.msg);if(r.ok){['d-inst','d-read','d-rem','d-type'].forEach(i=>$(i).value='');loadMyDisp()}
+  });
+}
+function loadMyDisp(){
+  run('getMyDisputes',{month:val('rm-m')},l=>{
+    $('rmy-list').innerHTML=l.length?'<table><tr><th>Date</th><th>Installation</th><th>Reading</th><th>সমস্যা</th><th>Status</th></tr>'+
+      l.map(d=>'<tr><td>'+d.date+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td>'+badge(d.status)+'</td></tr>').join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
 }
 
+/* ---------- Admin ---------- */
+function adminTab(t){
+  setTab('scr-admin','a-',['home','users','target','dispute','report','settings'],t);
+  if(t==='home')loadSummary();if(t==='users')loadUsers();if(t==='target')loadTarget();if(t==='dispute')loadDisputes();if(t==='settings')loadSettings();
+}
+function renderModel(m){
+  let h='<h3 style="margin:0">'+esc(m.title)+'</h3><div class="muted">'+esc(m.range)+'</div>';
+  (m.info||[]).forEach(i=>h+='<div style="font-size:13px;margin-top:6px">'+esc(i)+'</div>');
+  m.tables.forEach(t=>{
+    if(t.title)h+='<h3 style="margin:14px 0 0">'+esc(t.title)+'</h3>';
+    h+='<div style="overflow-x:auto;margin-top:8px"><table><tr>'+t.head.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+
+      t.rows.map(r=>'<tr>'+r.map(c=>'<td class="'+(c==='Fail'?'bad':c==='Achieved'?'good':'')+'">'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>';
+  });
+  return h;
+}
 function loadSummary(){
-  var f=val('h-from'),t=val('h-to')||f;
-  if(!f){toast('From তারিখ দিন');return}
-  if(f>t){toast('From তারিখ To-এর আগে হতে হবে');return}
-  run('adminSummary',{from:f,to:t},function(r){
-    var h='<table><tr><th>রিডার</th><th>কাজের মাস</th><th>মোট কাজ</th><th>দৈনিক টার্গেট</th><th>মোট হয়েছে</th><th>%</th><th>মোট ইউনিট</th><th>Pending</th><th>Achieved দিন</th><th>Fail দিন</th></tr>';
-    r.users.forEach(function(u){
-      h+='<tr><td>'+esc(u.name)+'<br><span class="muted">'+u.mobile+'</span></td><td>'+fmtM(u.workMonth)+'</td><td>'+u.monthlyWork+'</td><td>'+u.dailyTarget+'</td><td>'+u.spot+'</td><td><b>'+u.percent+'%</b></td><td>'+u.unit+'</td><td style="color:'+(u.pending>0?'var(--red)':'var(--green)')+'"><b>'+u.pending+'</b></td><td>'+u.ach+'</td><td>'+u.fail+'</td></tr>'});
-    $('h-list').innerHTML=r.users.length?h+'</table>':'<span class="muted">কোনো রিডার নেই</span>';
-  });
+  const f=val('h-from'),t=val('h-to');
+  if(f&&t&&f>t){toast('From তারিখ To-এর আগে হতে হবে');return}
+  run('adminSummary',{from:f,to:t,month:val('h-bm')},m=>{$('h-out').innerHTML=renderModel(m)});
 }
 
-/* ---------- Admin tabs ---------- */
-function adminTab(t,el){
-  document.querySelectorAll('.tabs div').forEach(function(d){d.classList.remove('on')});el.classList.add('on');
-  ['home','users','remarks','dispute','report'].forEach(function(x){$('a-'+x).classList.toggle('hidden',x!==t)});
-  if(t==='home')loadSummary();if(t==='users')loadUsers();if(t==='remarks')loadRemarks();if(t==='dispute')loadDisputes();
-}
-
-/* ---------- Admin: Users ---------- */
-function previewT(){
-  var m=Number(val('u-monthly'))||0, d=Number(val('u-days'))||gDays;
-  $('u-prev').textContent=m>0?'দৈনিক টার্গেট = '+m+' ÷ '+d+' = '+Math.ceil(m/d):'দৈনিক টার্গেট = মাসিক কাজ ÷ কর্মদিবস';
-}
-function loadDays(){run('adminGetDays',{},function(r){gDays=r.days;$('g-days').value=r.days;$('u-days').placeholder=r.days;previewT()})}
-function saveDays(){if(!confirm('সবার কর্মদিবস '+val('g-days')+' করবেন? আলাদা করা দিনও বদলে যাবে।'))return;run('adminSaveDays',{days:val('g-days')},function(r){toast(r.msg);if(r.ok){loadDays();loadUsers()}})}
+/* Users */
 function loadUsers(){
-  loadDays();
-  run('adminListUsers',{},function(list){
+  run('adminListUsers',{},list=>{
     users=list;
-    var h='<table><tr><th>নাম</th><th>Role</th><th>মাস</th><th>মাসিক</th><th>দিন</th><th>টার্গেট</th><th></th></tr>';
-    list.forEach(function(u,i){
-      h+='<tr><td>'+esc(u.name)+'<br><span class="muted">'+u.mobile+(u.active?'':' · নিষ্ক্রিয়')+'</span></td>'+
-        '<td><span class="pill '+(u.role==='admin'?'admin':'')+'">'+(u.role==='admin'?'Admin':'Reader')+'</span></td>'+
-        '<td>'+fmtM(u.workMonth)+'</td><td>'+u.monthlyWork+'</td><td>'+u.workDays+'</td><td><b>'+u.dailyTarget+'</b></td>'+
-        '<td><button class="link" onclick="editUser('+i+')">Edit</button></td></tr>';
-    });
-    $('u-list').innerHTML=h+'</table>';
-    var sel=$('p-mob');sel.innerHTML='';
-    list.filter(function(u){return u.role!=='admin'}).forEach(function(u){
-      var o=document.createElement('option');o.value=u.mobile;o.textContent=u.name+' ('+u.mobile+')';sel.appendChild(o)});
+    $('u-list').innerHTML='<table><tr><th>নাম</th><th>Role</th><th></th></tr>'+list.map((u,i)=>'<tr><td>'+esc(u.name)+'<br><span class="muted">'+u.mobile+(u.active?'':' · নিষ্ক্রিয়')+'</span></td><td><span class="pill '+(u.role==='admin'?'admin':'')+'">'+(u.role==='admin'?'Admin':'Reader')+'</span></td><td><button class="link" onclick="editUser('+i+')">Edit</button></td></tr>').join('')+'</table>';
+    $('p-mob').innerHTML=list.filter(u=>u.role!=='admin').map(u=>'<option value="'+u.mobile+'">'+esc(u.name)+' ('+u.mobile+')</option>').join('');
   });
 }
 function editUser(i){
-  var u=users[i];
+  const u=users[i];
   $('u-title').textContent='ইউজার এডিট: '+u.name;
-  $('u-mob').value=u.mobile;$('u-mob').readOnly=true;
-  $('u-name').value=u.name;$('u-pass').value='';$('u-pass').placeholder='খালি রাখলে আগেরটাই থাকবে';
-  $('u-role').value=u.role;$('u-monthly').value=u.monthlyWork||'';$('u-days').value=u.workDays;$('u-month').value=u.workMonth||'';
-  $('u-active').checked=u.active;
-  $('u-save').textContent='Update User';['u-cancel','u-reset','u-del'].forEach(function(b){$(b).classList.remove('hidden')});
-  previewT();window.scrollTo({top:0,behavior:'smooth'});
+  $('u-mob').value=u.mobile;$('u-mob').readOnly=true;$('u-name').value=u.name;$('u-pass').value='';
+  $('u-pass').placeholder='খালি রাখলে আগেরটাই থাকবে';$('u-role').value=u.role;$('u-active').checked=u.active;
+  $('u-save').textContent='Update User';['u-cancel','u-reset','u-del'].forEach(b=>$(b).classList.remove('hidden'));
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 function resetUserForm(){
   $('u-title').textContent='নতুন ইউজার যোগ';
-  ['u-mob','u-name','u-pass','u-monthly','u-days','u-month'].forEach(function(id){$(id).value=''});
+  ['u-mob','u-name','u-pass'].forEach(id=>$(id).value='');
   $('u-mob').readOnly=false;$('u-pass').placeholder='পাসওয়ার্ড';$('u-role').value='reader';$('u-active').checked=true;
-  $('u-save').textContent='Save User';['u-cancel','u-reset','u-del'].forEach(function(b){$(b).classList.add('hidden')});previewT();
+  $('u-save').textContent='Save User';['u-cancel','u-reset','u-del'].forEach(b=>$(b).classList.add('hidden'));
 }
 function saveUser(){
-  run('adminSaveUser',{mobile:val('u-mob'),name:val('u-name'),password:val('u-pass'),role:val('u-role'),
-    monthlyWork:val('u-monthly'),workDays:val('u-days'),workMonth:val('u-month'),active:$('u-active').checked},function(r){
-    toast(r.msg);if(r.ok){resetUserForm();loadUsers()}
-  });
+  run('adminSaveUser',{mobile:val('u-mob'),name:val('u-name'),password:val('u-pass'),role:val('u-role'),active:$('u-active').checked},r=>{toast(r.msg);if(r.ok){resetUserForm();loadUsers()}});
 }
-
 function resetPass(){
   if(!val('u-pass')){toast('উপরের পাসওয়ার্ড ঘরে নতুন পাসওয়ার্ড লিখুন');return}
-  run('adminResetPassword',{mobile:val('u-mob'),password:val('u-pass')},function(r){toast(r.msg);if(r.ok)$('u-pass').value=''});
+  run('adminResetPassword',{mobile:val('u-mob'),password:val('u-pass')},r=>{toast(r.msg);if(r.ok)$('u-pass').value=''});
 }
 function delUser(){
   if(!confirm(val('u-name')+' ('+val('u-mob')+') কে ডিলিট করবেন?'))return;
-  run('adminDeleteUser',{mobile:val('u-mob')},function(r){toast(r.msg);if(r.ok){resetUserForm();loadUsers()}});
+  run('adminDeleteUser',{mobile:val('u-mob')},r=>{toast(r.msg);if(r.ok){resetUserForm();loadUsers()}});
 }
 
-/* ---------- Admin: Remarks ---------- */
-function loadEmail(){run('adminGetEmail',{},function(r){$('em-val').value=r.email})}
-function saveEmail(){run('adminSaveEmail',{email:val('em-val')},function(r){toast(r.msg);if(r.ok)$('em-val').value=r.email})}
-function loadRemarks(){loadEmail();run('adminGetRemarks',{},function(l){remarkList=l;drawRemarks()})}
+/* Target */
+function tcalc(i){
+  const w=Number(val('tw'+i))||0,d=Number(val('td'+i))||Number(val('tg-days'))||26;
+  $('tt'+i).innerHTML='<b>'+(w>0?Math.ceil(w/d):0)+'</b>';
+}
+function applyDays(){tgRows.forEach((u,i)=>{$('td'+i).value=val('tg-days');tcalc(i)})}
+function loadTarget(){
+  const m=val('tg-m');
+  run('adminTargetData',{month:m},r=>{
+    tgRows=r.readers;tgEntries=r.entries;
+    $('tg-list').innerHTML=!m?'<span class="muted">Billing Month সিলেক্ট করুন</span>':!r.readers.length?'<span class="muted">কোনো রিডার নেই</span>':
+      '<table><tr><th>রিডার</th><th>কাজ</th><th>দিন</th><th>দৈনিক টার্গেট</th><th>হয়েছে</th><th>Pending</th></tr>'+
+      r.readers.map((u,i)=>'<tr><td>'+esc(u.name)+'</td><td><input class="sm" id="tw'+i+'" type="number" value="'+(u.work||'')+'" oninput="tcalc('+i+')"></td><td><input class="sm" id="td'+i+'" type="number" value="'+(u.days||'')+'" placeholder="'+esc(val('tg-days'))+'" oninput="tcalc('+i+')"></td><td id="tt'+i+'"><b>'+u.daily+'</b></td><td>'+u.done+'</td><td style="color:var(--'+(u.pending>0?'red':'green')+')"><b>'+u.pending+'</b></td></tr>').join('')+'</table>';
+    $('tg-ent').innerHTML=r.entries.length?'<table><tr><th>Date</th><th>রিডার</th><th>Bill Month</th><th>Spot</th><th>Unit</th><th>Target</th><th>Remarks</th><th></th></tr>'+
+      r.entries.map((e,i)=>'<tr class="'+(e.target>0?(e.spot>=e.target?'good':'bad'):'')+'"><td>'+e.date+'</td><td>'+esc(e.name)+'</td><td>'+fmtM(e.bm)+'</td><td>'+e.spot+'</td><td>'+e.unit+'</td><td>'+(e.target||'—')+'</td><td>'+esc(e.remarks)+'</td><td style="background:#f7faff"><button class="link" onclick="editEnt('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delEnt('+i+')">Delete</button></td></tr>').join('')+'</table>':'<span class="muted">কোনো এন্ট্রি নেই</span>';
+  });
+}
+function saveTargets(){
+  const m=val('tg-m');if(!m){toast('Billing Month সিলেক্ট করুন');return}
+  const items=tgRows.map((u,i)=>({mobile:u.mobile,work:val('tw'+i),days:val('td'+i)||val('tg-days')}));
+  run('adminSaveTargets',{month:m,items:items},r=>{toast(r.msg);if(r.ok)loadTarget()});
+}
+function editEnt(i){
+  const e=tgEntries[i];editEnt_=e;$('te-t').textContent=e.name+' · '+e.date;
+  $('te-spot').value=e.spot;$('te-unit').value=e.unit;$('te-bm').value=e.bm;$('te-rem').value=e.remarks;
+  $('te-box').classList.remove('hidden');$('te-box').scrollIntoView({behavior:'smooth'});
+}
+function saveEnt(){
+  const e=editEnt_;
+  run('adminUpdateEntry',{row:e.row,mobile:e.mobile,date:e.date,spot:val('te-spot'),unit:val('te-unit'),bm:val('te-bm'),remarks:val('te-rem')},r=>{toast(r.msg);if(r.ok){$('te-box').classList.add('hidden');loadTarget()}});
+}
+function delEnt(i){
+  const e=tgEntries[i];if(!confirm(e.name+' — '+e.date+' এর এন্ট্রি ডিলিট করবেন?'))return;
+  run('adminDeleteEntry',{row:e.row,mobile:e.mobile,date:e.date},r=>{toast(r.msg);if(r.ok)loadTarget()});
+}
+function resetData(){
+  if(!confirm('অ্যাপের সব Target ও Daily এন্ট্রি রিসেট করবেন?\n(Google Sheet ও Report ট্যাবের ডেটা থাকবে)'))return;
+  run('adminResetData',{},r=>{toast(r.msg);loadTarget()});
+}
+
+/* Dispute */
+function loadDisputes(){
+  run('adminListDisputes',{status:val('dp-filter'),month:val('dp-m')},list=>{
+    const ST=['Request Progress','SM Pending','Solved'];
+    $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th></tr>'+list.map(d=>{
+      const o=ST.indexOf(d.status)<0?[d.status].concat(ST):ST;
+      return '<tr><td>'+d.date+'</td><td>'+esc(d.name)+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>';
+    }).join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
+  });
+}
+function resolve(row,status){run('adminResolveDispute',{row:row,status:status},r=>toast(r.msg))}
+
+/* Report: আগে View, তারপর Download */
+function genReport(){
+  const kind=document.querySelector('input[name=pk]:checked').value,f=val('p-from'),t=val('p-to');
+  if(f&&t&&f>t){toast('From তারিখ To-এর আগে হতে হবে');return}
+  if(kind.indexOf('single')===0&&!val('p-mob')){toast('একজন রিডার সিলেক্ট করুন');return}
+  lastReq={kind:kind,from:f,to:t,month:val('p-bm'),mobile:val('p-mob')};
+  run('adminReport',lastReq,m=>{lastModel=m;$('p-out').innerHTML=renderModel(m);$('p-out').classList.remove('hidden');$('p-dl').classList.remove('hidden')});
+}
+function dlPdf(){
+  if(!lastReq)return;toast('PDF তৈরি হচ্ছে...');
+  run('generateReportPdf',lastReq,r=>{toast('PDF ডাউনলোড হচ্ছে');const a=document.createElement('a');a.href='data:application/pdf;base64,'+r.base64;a.download=r.fileName;a.click()});
+}
+function dlXls(){
+  if(!lastModel)return;if(!window.XLSX){toast('Excel লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন');return}
+  const a=[[lastModel.title],[lastModel.range]].concat((lastModel.info||[]).map(i=>[i]));
+  lastModel.tables.forEach(t=>{a.push([]);if(t.title)a.push([t.title]);a.push(t.head);t.rows.forEach(r=>a.push(r))});
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Report');
+  XLSX.writeFile(wb,'Report_'+lastReq.kind+'_'+today()+'.xlsx');
+}
+
+/* Settings */
+function loadSettings(){
+  run('adminGetEmail',{},r=>{$('em-val').value=r.email;$('em-on').checked=r.mailOn});
+  run('adminGetRemarks',{},l=>{remarkList=l;drawRemarks()});
+}
+function saveEmail(){run('adminSaveEmail',{email:val('em-val'),mailOn:$('em-on').checked},r=>{toast(r.msg);if(r.ok)$('em-val').value=r.email})}
 function drawRemarks(){
-  $('rm-list').innerHTML=remarkList.length?remarkList.map(function(r,i){
-    return '<span class="chip">'+esc(r)+'<button onclick="delRemark('+i+')" aria-label="মুছুন">×</button></span>'}).join(''):'<span class="muted">কোনো Remark নেই</span>';
+  $('rm-list').innerHTML=remarkList.length?remarkList.map((r,i)=>'<span class="chip">'+esc(r)+'<button onclick="delRemark('+i+')" aria-label="মুছুন">×</button></span>').join(''):'<span class="muted">কোনো Remark নেই</span>';
 }
-function saveRemarks(){run('adminSaveRemarks',{list:remarkList},function(r){remarkList=r.list;drawRemarks();toast(r.msg)})}
-function addRemark(){
-  var t=val('rm-new').replace(/,/g,' ').trim();
-  if(!t)return;
-  if(remarkList.indexOf(t)<0)remarkList.push(t);
-  $('rm-new').value='';saveRemarks();
-}
+function saveRemarks(){run('adminSaveRemarks',{list:remarkList},r=>{remarkList=r.list;drawRemarks();toast(r.msg)})}
+function addRemark(){const t=val('rm-new').replace(/,/g,' ').trim();if(!t)return;if(remarkList.indexOf(t)<0)remarkList.push(t);$('rm-new').value='';saveRemarks()}
 function delRemark(i){remarkList.splice(i,1);saveRemarks()}
 
-/* ---------- Admin: Dispute ---------- */
-function loadDisputes(){
-  run('adminListDisputes',{status:val('dp-filter')},function(list){
-    var h='<table><tr><th>তারিখ</th><th>Mobile</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th></tr>';
-    list.forEach(function(d){
-      h+='<tr><td>'+d.date+'</td><td>'+d.mobile+'</td><td>'+esc(d.installationNo)+'</td><td>'+esc(d.presentReading)+'</td><td>'+esc(d.remarks)+'</td>'+
-        '<td><select onchange="resolve('+d.row+',this.value)" style="padding:6px;font-size:13px">'+
-        ['Pending','Solved','SM Pending'].map(function(s){return '<option '+(d.status===s?'selected':'')+'>'+s+'</option>'}).join('')+'</select></td></tr>';
-    });
-    $('dp-list').innerHTML=h+'</table>';
-  });
-}
-function resolve(row,status){run('adminResolveDispute',{row:row,status:status},function(r){toast(r.msg)})}
-
-/* ---------- Admin: PDF ---------- */
-function pdf(){
-  var kind=document.querySelector('input[name=pk]:checked').value, f=val('p-from')||today(), t=val('p-to')||f;
-  if(f>t){toast('From তারিখ To-এর আগে বা সমান হতে হবে');return}
-  if(kind.indexOf('single')===0&&!val('p-mob')){toast('একজন রিডার সিলেক্ট করুন');return}
-  toast('PDF তৈরি হচ্ছে...');
-  run('generateReportPdf',{from:f,to:t,kind:kind,mobile:val('p-mob')},function(r){
-    toast('PDF তৈরি হয়েছে: '+r.fileName);
-    var a=document.createElement('a');a.href='data:application/pdf;base64,'+r.base64;a.download=r.fileName;a.click();
-  });
-}
-loadInfo();
+autoLogin();
 </script>
 </body>
 </html>
