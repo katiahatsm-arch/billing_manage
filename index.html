@@ -91,7 +91,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <label style="margin-top:0">Date <span id="r-last" class="muted"></span></label>
         <input id="r-date" type="date" onchange="loadHome(false)">
         <label>Billing Month</label>
-        <input id="r-bm" type="month" onchange="loadHome(true)">
+        <input id="r-bm" readonly><div id="r-per" class="muted" style="margin-top:4px"></div>
         <div class="row" style="margin-top:12px">
           <input id="r-spot" type="number" inputmode="numeric" placeholder="Spot Bill Count" oninput="updateProg()">
           <input id="r-unit" type="number" inputmode="numeric" placeholder="Total Unit">
@@ -186,6 +186,9 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
           <div><label style="margin-top:0">কর্মদিবস (সবার জন্য)</label><input id="tg-days" type="number" inputmode="numeric" value="26"></div>
           <button class="btn" style="margin-top:0;flex:0 0 90px;padding:12px 4px" onclick="applyDays()">Apply</button>
         </div>
+        <div class="row" style="margin-top:10px"><div><label style="margin-top:0">এই মাসের পিরিয়ড: থেকে</label><input id="tg-pf" type="date"></div><div><label style="margin-top:0">পর্যন্ত</label><input id="tg-pt" type="date"></div></div>
+        <div class="muted">এই তারিখের মধ্যে রিডাররা যে ডেটা এন্ট্রি দেবে সেগুলো এই বিলিং মাসে ধরা হবে; পিরিয়ডের বাইরের তারিখে এন্ট্রি করা যাবে না।</div>
+        <div id="tg-pl" style="margin-top:6px"></div>
         <div id="tg-list" style="overflow-x:auto;margin-top:12px"></div>
         <div class="row"><button class="btn green" onclick="saveTargets()">Save Targets</button><button class="btn ghost" onclick="loadTarget()">⟳ Refresh</button></div>
       </div>
@@ -257,7 +260,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 <div id="msg"></div>
 
 <script>
-var API_URL='https://script.google.com/macros/s/AKfycbysSIVRtd7uCx4ARh35GdyfJf8pbnhoeWiJG1A3NgzITFPmuo-ngdsT1P4aUx3EVcf5/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbzBlgc1sVLvlKuBqzMJbmQEZxPOILNx7u-dfHrZZBbI4izpzI0FZq5MG1qo4orOoUhT/exec'; // Apps Script Web App এর /exec লিংক
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -318,12 +321,16 @@ function rTab(t){
 }
 function loadHome(keepBm){
   $('r-date').max=today();
-  run('getHomeData',{date:val('r-date'),bm:keepBm?val('r-bm'):''},d=>{
+  run('getHomeData',{date:val('r-date')},d=>{
     target=d.target;
     const sel=$('r-remarks');
     sel.innerHTML='<option value="">Reason for not meeting target</option>'+d.settings.remarks.map(r=>'<option>'+esc(r)+'</option>').join('');
     sel.value=d.remarks||'';
-    $('r-date').value=d.date;$('r-bm').value=d.bm;
+    const P=d.periods||[],mn=P.map(p=>p.from).sort()[0]||'',mx=P.map(p=>p.to).sort().pop()||'';
+    $('r-date').min=mn;$('r-date').max=mx&&mx<today()?mx:today();
+    $('r-date').value=d.date;$('r-bm').value=d.bm?fmtM(d.bm):'—';
+    $('r-per').style.color=d.noPeriod?'var(--red)':'';
+    $('r-per').textContent=d.noPeriod?'⚠ এই তারিখ কোনো বিলিং পিরিয়ডের মধ্যে নেই':(d.period?'পিরিয়ড: '+d.period.from+' → '+d.period.to:'');
     $('r-last').textContent=d.lastDate?'(শেষ জমা: '+d.lastDate+')':'';
     $('r-spot').value=d.spot||'';$('r-unit').value=d.unit||'';
     $('r-month').innerHTML=d.work>0?stat(d.work,d.done,fmtM(d.bm)):'';
@@ -341,7 +348,7 @@ function updateProg(){
   $('r-req').textContent=(target>0&&s<target)?'টার্গেট পূরণ হয়নি — Remarks সিলেক্ট করা বাধ্যতামূলক':'';
 }
 function saveReport(){
-  run('submitReport',{date:val('r-date'),bm:val('r-bm'),spotBillCount:val('r-spot'),totalUnit:val('r-unit'),remarks:val('r-remarks')},r=>{toast(r.msg);if(r.ok)loadHome(true)});
+  run('submitReport',{date:val('r-date'),spotBillCount:val('r-spot'),totalUnit:val('r-unit'),remarks:val('r-remarks')},r=>{toast(r.msg);if(r.ok)loadHome(true)});
 }
 function loadDash(){
   run('getDashboard',{bm:val('rd-bm')},r=>{
@@ -428,6 +435,8 @@ function loadTarget(){
   const m=val('tg-m');
   run('adminTargetData',{month:m},r=>{
     tgRows=r.readers;tgEntries=r.entries;
+    $('tg-pf').value=r.period?r.period.from:'';$('tg-pt').value=r.period?r.period.to:'';
+    $('tg-pl').innerHTML=(r.periods||[]).map(x=>'<span class="chip" style="padding:6px 12px">'+fmtM(x.month)+': '+x.from+' → '+x.to+'</span>').join('');
     $('tg-list').innerHTML=!m?'<span class="muted">Billing Month সিলেক্ট করুন</span>':!r.readers.length?'<span class="muted">কোনো রিডার নেই</span>':
       '<table><tr><th>রিডার</th><th>কাজ</th><th>দিন</th><th>দৈনিক টার্গেট</th><th>হয়েছে</th><th>Pending</th></tr>'+
       r.readers.map((u,i)=>'<tr><td>'+esc(u.name)+'</td><td><input class="sm" id="tw'+i+'" type="number" value="'+(u.work||'')+'" oninput="tcalc('+i+')"></td><td><input class="sm" id="td'+i+'" type="number" value="'+(u.days||'')+'" placeholder="'+esc(val('tg-days'))+'" oninput="tcalc('+i+')"></td><td id="tt'+i+'"><b>'+u.daily+'</b></td><td>'+u.done+'</td><td style="color:var(--'+(u.pending>0?'red':'green')+')"><b>'+u.pending+'</b></td></tr>').join('')+'</table>';
@@ -438,7 +447,7 @@ function loadTarget(){
 function saveTargets(){
   const m=val('tg-m');if(!m){toast('Billing Month সিলেক্ট করুন');return}
   const items=tgRows.map((u,i)=>({mobile:u.mobile,work:val('tw'+i),days:val('td'+i)||val('tg-days')}));
-  run('adminSaveTargets',{month:m,items:items},r=>{toast(r.msg);if(r.ok)loadTarget()});
+  run('adminSaveTargets',{month:m,items:items,from:val('tg-pf'),to:val('tg-pt')},r=>{toast(r.msg);if(r.ok)loadTarget()});
 }
 function editEnt(i){
   const e=tgEntries[i];editEnt_=e;$('te-t').textContent=e.name+' · '+e.date;
