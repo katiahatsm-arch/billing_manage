@@ -59,6 +59,8 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 .tgl input:checked+span{background:var(--green)}.tgl input:checked+span:before{left:23px}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#22313f;color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;display:none;z-index:9;max-width:90%;text-align:center}
 @media(min-width:900px){#a-users:not(.hidden){display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.fgrid label{font-size:12px;margin:8px 0 4px}
 .hidden{display:none}
 </style>
 </head>
@@ -182,7 +184,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       <div class="box">
         <h3>Reader Wise Target</h3>
         <div class="row" style="align-items:end">
-          <div><label style="margin-top:0">Billing Month</label><input id="tg-m" type="month" onchange="loadTarget()"></div>
+          <div><label style="margin-top:0">Billing Month</label><input id="tg-m" type="month" onchange="$('ef-m').value=this.value;loadTarget()"></div>
           <div><label style="margin-top:0">কর্মদিবস (সবার জন্য)</label><input id="tg-days" type="number" inputmode="numeric" value="26"></div>
           <button class="btn" style="margin-top:0;flex:0 0 90px;padding:12px 4px" onclick="applyDays()">Apply</button>
         </div>
@@ -198,7 +200,22 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <div class="row"><div><label>Billing Month</label><input id="te-bm" type="month"></div><div><label>Remarks</label><input id="te-rem"></div></div>
         <div class="row"><button class="btn green" onclick="saveEnt()">Update</button><button class="btn ghost" onclick="$('te-box').classList.add('hidden')">Cancel</button></div>
       </div>
-      <div class="box"><h3>Daily এন্ট্রি (রিডাররা জমা দিলে এখানে আসে)</h3><div id="tg-ent" style="overflow-x:auto"></div></div>
+      <div class="box">
+        <h3>Daily এন্ট্রি (রিডাররা জমা দিলে এখানে আসে)</h3>
+        <div class="fgrid">
+          <div><label>Billing Month</label><input id="ef-m" type="month" oninput="drawEnt()"></div>
+          <div><label>From</label><input id="ef-f" type="date" oninput="drawEnt()"></div>
+          <div><label>To</label><input id="ef-t" type="date" oninput="drawEnt()"></div>
+          <div><label>রিডার</label><select id="ef-r" onchange="drawEnt()"></select></div>
+          <div><label>Status</label><select id="ef-s" onchange="drawEnt()"><option value="">সব</option><option>Achieved</option><option>Fail</option><option>No Target</option></select></div>
+          <div><label>Remarks</label><select id="ef-rm" onchange="drawEnt()"></select></div>
+          <div><label>Spot Bill (Min – Max)</label><div class="row"><input id="ef-s1" type="number" placeholder="Min" oninput="drawEnt()"><input id="ef-s2" type="number" placeholder="Max" oninput="drawEnt()"></div></div>
+          <div><label>Unit (Min – Max)</label><div class="row"><input id="ef-u1" type="number" placeholder="Min" oninput="drawEnt()"><input id="ef-u2" type="number" placeholder="Max" oninput="drawEnt()"></div></div>
+          <div><label>সার্চ</label><input id="ef-q" placeholder="নাম / মোবাইল / Remarks" oninput="drawEnt()"></div>
+        </div>
+        <div class="row" style="align-items:center;margin-top:8px"><div id="ef-sum" style="font-size:13px"></div><button class="btn ghost" style="margin-top:0;flex:0 0 100px;padding:8px" onclick="clearEf()">Clear</button></div>
+        <div id="tg-ent" style="overflow-x:auto;margin-top:8px"></div>
+      </div>
       <div class="box">
         <h3>Data Reset</h3>
         <div class="muted">অ্যাপ থেকে সব Target ও Daily এন্ট্রি মুছে যাবে। Google Sheet ও Report ট্যাবের ডেটা থাকবে। এরপর উপরে নতুন করে মাস, কাজ ও দিন সেট করুন।</div>
@@ -260,8 +277,8 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 <div id="msg"></div>
 
 <script>
-var API_URL='https://script.google.com/macros/s/AKfycbzBlgc1sVLvlKuBqzMJbmQEZxPOILNx7u-dfHrZZBbI4izpzI0FZq5MG1qo4orOoUhT/exec'; // Apps Script Web App এর /exec লিংক
-var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],editEnt_=null;
+var API_URL='https://script.google.com/macros/s/AKfycbxJzGqu7073S7J8QQVOU2xyGApceqQkZ0iH2IYATnSaYkMWmSsNiZhPytfqntfsUqom/exec'; // Apps Script Web App এর /exec লিংক
+var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -301,7 +318,7 @@ function enter(r,mob,pass){
   const d=today();
   if(user.role==='admin'){
     show('scr-admin');$('h-name-a').textContent=user.name;
-    $('h-to').value=d;$('h-from').value=d.slice(0,8)+'01';$('tg-m').value=d.slice(0,7);
+    $('h-to').value=d;$('h-from').value=d.slice(0,8)+'01';$('tg-m').value=$('ef-m').value=d.slice(0,7);
     adminTab('home');loadUsers();
   }else{
     show('scr-home');$('h-name-r').textContent=user.name;
@@ -440,17 +457,36 @@ function loadTarget(){
     $('tg-list').innerHTML=!m?'<span class="muted">Billing Month সিলেক্ট করুন</span>':!r.readers.length?'<span class="muted">কোনো রিডার নেই</span>':
       '<table><tr><th>রিডার</th><th>কাজ</th><th>দিন</th><th>দৈনিক টার্গেট</th><th>হয়েছে</th><th>Pending</th></tr>'+
       r.readers.map((u,i)=>'<tr><td>'+esc(u.name)+'</td><td><input class="sm" id="tw'+i+'" type="number" value="'+(u.work||'')+'" oninput="tcalc('+i+')"></td><td><input class="sm" id="td'+i+'" type="number" value="'+(u.days||'')+'" placeholder="'+esc(val('tg-days'))+'" oninput="tcalc('+i+')"></td><td id="tt'+i+'"><b>'+u.daily+'</b></td><td>'+u.done+'</td><td style="color:var(--'+(u.pending>0?'red':'green')+')"><b>'+u.pending+'</b></td></tr>').join('')+'</table>';
-    $('tg-ent').innerHTML=r.entries.length?'<table><tr><th>Date</th><th>রিডার</th><th>Bill Month</th><th>Spot</th><th>Unit</th><th>Target</th><th>Remarks</th><th></th></tr>'+
-      r.entries.map((e,i)=>'<tr class="'+(e.target>0?(e.spot>=e.target?'good':'bad'):'')+'"><td>'+e.date+'</td><td>'+esc(e.name)+'</td><td>'+fmtM(e.bm)+'</td><td>'+e.spot+'</td><td>'+e.unit+'</td><td>'+(e.target||'—')+'</td><td>'+esc(e.remarks)+'</td><td style="background:#f7faff"><button class="link" onclick="editEnt('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delEnt('+i+')">Delete</button></td></tr>').join('')+'</table>':'<span class="muted">কোনো এন্ট্রি নেই</span>';
+    buildEf(r.entries);drawEnt();
   });
 }
+function buildEf(list){
+  const pr=val('ef-r'),pm=val('ef-rm'),seen={},rm={};
+  list.forEach(e=>{seen[e.mobile]=e.name;if(e.remarks)rm[e.remarks]=1});
+  $('ef-r').innerHTML='<option value="">সব রিডার</option>'+Object.keys(seen).map(k=>'<option value="'+k+'">'+esc(seen[k])+'</option>').join('');
+  $('ef-rm').innerHTML='<option value="">সব</option>'+Object.keys(rm).map(k=>'<option>'+esc(k)+'</option>').join('');
+  $('ef-r').value=pr;$('ef-rm').value=pm;
+}
+function drawEnt(){
+  const m=val('ef-m'),f=val('ef-f'),t=val('ef-t'),r=val('ef-r'),s=val('ef-s'),rm=val('ef-rm'),q=val('ef-q').trim().toLowerCase();
+  const n=id=>val(id)===''?null:Number(val(id)),s1=n('ef-s1'),s2=n('ef-s2'),u1=n('ef-u1'),u2=n('ef-u2');
+  const st=e=>e.target>0?(e.spot>=e.target?'Achieved':'Fail'):'No Target';
+  tgView=tgEntries.filter(e=>(!m||e.bm===m)&&(!f||e.date>=f)&&(!t||e.date<=t)&&(!r||e.mobile===r)&&(!s||st(e)===s)&&(!rm||e.remarks===rm)&&
+    (s1===null||e.spot>=s1)&&(s2===null||e.spot<=s2)&&(u1===null||e.unit>=u1)&&(u2===null||e.unit<=u2)&&
+    (!q||(e.name+' '+e.mobile+' '+e.remarks).toLowerCase().includes(q)));
+  const ts=tgView.reduce((a,e)=>a+e.spot,0),tu=tgView.reduce((a,e)=>a+e.unit,0);
+  $('ef-sum').innerHTML='<b>'+tgView.length+'</b> / '+tgEntries.length+' এন্ট্রি | মোট Spot: <b>'+ts+'</b> | মোট Unit: <b>'+tu+'</b>';
+  $('tg-ent').innerHTML=tgView.length?'<table><tr><th>Date</th><th>রিডার</th><th>Bill Month</th><th>Spot</th><th>Unit</th><th>Target</th><th>Remarks</th><th></th></tr>'+
+    tgView.map((e,i)=>'<tr class="'+(e.target>0?(e.spot>=e.target?'good':'bad'):'')+'"><td>'+e.date+'</td><td>'+esc(e.name)+'</td><td>'+fmtM(e.bm)+'</td><td>'+e.spot+'</td><td>'+e.unit+'</td><td>'+(e.target||'—')+'</td><td>'+esc(e.remarks)+'</td><td style="background:#f7faff"><button class="link" onclick="editEnt('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delEnt('+i+')">Delete</button></td></tr>').join('')+'</table>':'<span class="muted">এই ফিল্টারে কোনো এন্ট্রি নেই</span>';
+}
+function clearEf(){['ef-m','ef-f','ef-t','ef-r','ef-s','ef-rm','ef-s1','ef-s2','ef-u1','ef-u2','ef-q'].forEach(i=>$(i).value='');drawEnt()}
 function saveTargets(){
   const m=val('tg-m');if(!m){toast('Billing Month সিলেক্ট করুন');return}
   const items=tgRows.map((u,i)=>({mobile:u.mobile,work:val('tw'+i),days:val('td'+i)||val('tg-days')}));
   run('adminSaveTargets',{month:m,items:items,from:val('tg-pf'),to:val('tg-pt')},r=>{toast(r.msg);if(r.ok)loadTarget()});
 }
 function editEnt(i){
-  const e=tgEntries[i];editEnt_=e;$('te-t').textContent=e.name+' · '+e.date;
+  const e=tgView[i];editEnt_=e;$('te-t').textContent=e.name+' · '+e.date;
   $('te-spot').value=e.spot;$('te-unit').value=e.unit;$('te-bm').value=e.bm;$('te-rem').value=e.remarks;
   $('te-box').classList.remove('hidden');$('te-box').scrollIntoView({behavior:'smooth'});
 }
@@ -459,7 +495,7 @@ function saveEnt(){
   run('adminUpdateEntry',{row:e.row,mobile:e.mobile,date:e.date,spot:val('te-spot'),unit:val('te-unit'),bm:val('te-bm'),remarks:val('te-rem')},r=>{toast(r.msg);if(r.ok){$('te-box').classList.add('hidden');loadTarget()}});
 }
 function delEnt(i){
-  const e=tgEntries[i];if(!confirm(e.name+' — '+e.date+' এর এন্ট্রি ডিলিট করবেন?'))return;
+  const e=tgView[i];if(!confirm(e.name+' — '+e.date+' এর এন্ট্রি ডিলিট করবেন?'))return;
   run('adminDeleteEntry',{row:e.row,mobile:e.mobile,date:e.date},r=>{toast(r.msg);if(r.ok)loadTarget()});
 }
 function resetData(){
