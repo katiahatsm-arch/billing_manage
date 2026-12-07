@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meter &amp; Bill Manager</title>
 <link rel="icon" href="logo.png">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{--navy:#12264a;--blue:#2b6cc4;--bg:#e6f0fc;--ink:#12264a;--green:#2e9e5b;--red:#d93a49}
 *{box-sizing:border-box;font-family:Roboto,system-ui,'Noto Sans Bengali',sans-serif}
@@ -16,8 +17,8 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink)}
 .ht{flex:1;min-width:0;font-size:18px;font-weight:600;line-height:1.25}
 .ht small{display:block;font-size:13px;font-weight:400;color:#b7c9e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .out{background:transparent;border:1.5px solid #8fa9d4;color:#fff;border-radius:18px;padding:6px 14px;font-size:14px;cursor:pointer}
-.tabs{display:flex;justify-content:center;gap:4px;padding:6px 6px 0;background:var(--navy)}
-.tabs div{flex:1;max-width:170px;text-align:center;padding:10px 2px 11px;color:#fff;background:var(--c);opacity:.6;border-radius:10px 10px 0 0;font-size:13px;font-weight:600;cursor:pointer}
+.tabs{display:flex;gap:4px;padding:6px 6px 0;background:var(--navy);overflow-x:auto}
+.tabs div{flex:1 0 auto;text-align:center;padding:10px 14px 11px;white-space:nowrap;color:#fff;background:var(--c);opacity:.6;border-radius:10px 10px 0 0;font-size:13px;font-weight:600;cursor:pointer}
 .tabs div.on{opacity:1;box-shadow:inset 0 -4px 0 rgba(255,255,255,.9)}
 .sheet{background:var(--bg);margin:0 auto;max-width:480px;padding:14px 14px 30px}
 #scr-admin .sheet{max-width:1040px}
@@ -61,6 +62,17 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 @media(min-width:900px){#a-users:not(.hidden){display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
 .fgrid label{font-size:12px;margin:8px 0 4px}
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.mbox{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+#shot{position:fixed;left:0;top:0;width:900px;z-index:-1;pointer-events:none;background:#fff;color:#12264a}
+#shot th,#shot td{padding:8px 6px;font-size:14px}#shot th{background:#e6f0fc}
+.dbc{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 6px rgba(10,60,120,.15);margin-bottom:14px}
+.dbh{background:linear-gradient(135deg,#12264a,#2b6cc4);color:#fff;padding:14px 18px}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:14px}
+.kc{border-radius:14px;color:#fff;padding:14px 8px;text-align:center}.kc span{font-size:13px}.kc b{display:block;font-size:28px;margin-top:4px}
+.k1{background:linear-gradient(135deg,#2b6cc4,#5aa0ff)}.k2{background:linear-gradient(135deg,#1f9d57,#5bd88a)}.k3{background:linear-gradient(135deg,#7b4bc4,#b58cff)}
+.k4{background:linear-gradient(135deg,#e07b00,#ffb347)}.k5{background:linear-gradient(135deg,#d93a49,#ff7b86)}.k6{background:linear-gradient(135deg,#0f9d8a,#4fd6c4)}
+.pb{height:14px;border-radius:10px;background:#e3e9f3;overflow:hidden}.pb i{display:block;height:100%}
 .hidden{display:none}
 </style>
 </head>
@@ -141,7 +153,9 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 <div id="scr-admin" class="hidden">
   <div class="hdr"><div class="hin wide"><img class="hl" src="logo.png" alt=""><div class="ht">Admin Dashboard<small id="h-name-a"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
   <div class="tabs">
-    <div class="on" data-t="home" style="--c:#2b6cc4" onclick="adminTab('home')">Home</div>
+    <div class="on" data-t="dash" style="--c:#0f9d8a" onclick="adminTab('dash')">Dashboard</div>
+    <div data-t="home" style="--c:#2b6cc4" onclick="adminTab('home')">Home</div>
+    <div data-t="daily" style="--c:#d6409f" onclick="adminTab('daily')">Daily Report</div>
     <div data-t="users" style="--c:#7b4bc4" onclick="adminTab('users')">Users</div>
     <div data-t="target" style="--c:#e07b00" onclick="adminTab('target')">Target</div>
     <div data-t="dispute" style="--c:#d93a49" onclick="adminTab('dispute')">Dispute</div>
@@ -150,7 +164,31 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
   </div>
   <div class="sheet">
 
-    <div id="a-home">
+    <div id="a-dash">
+      <div class="box"><div class="row" style="align-items:end;flex-wrap:wrap">
+        <div style="flex:1 1 160px"><label style="margin-top:0">Billing Month</label><input id="db-m" type="month" onchange="loadAdash()"></div>
+        <button class="btn" style="margin-top:0;flex:0 0 100px" onclick="loadAdash()">Refresh</button>
+        <button class="btn" style="margin-top:0;flex:0 0 150px;background:#7b4bc4" onclick="snap($('db-card'),'Dashboard_'+(val('db-m')||today()))">📷 Screenshot</button>
+      </div></div>
+      <div id="db-card" class="dbc"></div>
+    </div>
+
+    <div id="a-daily" class="hidden">
+      <div class="box">
+        <h3>Daily Report (রিডারের নামে এন্ট্রি)</h3>
+        <label style="margin-top:0">রিডার</label><select id="ad-rd" onchange="loadHome('ad')"></select>
+        <label>Date <span id="ad-last" class="muted"></span></label><input id="ad-date" type="date" onchange="loadHome('ad')">
+        <label>Billing Month</label><input id="ad-bm" readonly><div id="ad-per" class="muted" style="margin-top:4px"></div>
+        <div class="row" style="margin-top:12px"><input id="ad-spot" type="number" inputmode="numeric" placeholder="Spot Bill Count" oninput="updateProg('ad')"><input id="ad-unit" type="number" inputmode="numeric" placeholder="Total Unit"></div>
+        <label>Daily Target</label><div class="bar"><i id="ad-bar"></i></div><div id="ad-prog" style="font-size:14px">Target: 0 | Completed: 0</div>
+        <div id="ad-month" class="stats"></div>
+        <label>Remarks</label><select id="ad-remarks"><option value="">Reason for not meeting target</option></select><div id="ad-req" class="err"></div>
+        <button class="btn" onclick="saveReport('ad')">Submit</button>
+        <div class="muted" style="margin-top:8px">এই এন্ট্রি নির্বাচিত রিডারের নামে সেভ হয় এবং রিডার নিজের অ্যাপেও দেখতে পায়।</div>
+      </div>
+    </div>
+
+    <div id="a-home" class="hidden">
       <div class="box">
         <h3>Reader Wise Summary</h3>
         <div class="row"><div><label style="margin-top:0">From</label><input id="h-from" type="date"></div><div><label style="margin-top:0">To</label><input id="h-to" type="date"></div></div>
@@ -197,7 +235,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       <div id="te-box" class="box hidden">
         <h3>এন্ট্রি এডিট — <span id="te-t"></span></h3>
         <div class="row"><div><label style="margin-top:0">Spot Bill</label><input id="te-spot" type="number"></div><div><label style="margin-top:0">Total Unit</label><input id="te-unit" type="number"></div></div>
-        <div class="row"><div><label>Billing Month</label><input id="te-bm" type="month"></div><div><label>Remarks</label><input id="te-rem"></div></div>
+        <div class="row"><div><label>Billing Month</label><input id="te-bm" type="month"></div><div><label>Remarks</label><select id="te-rem"></select></div></div>
         <div class="row"><button class="btn green" onclick="saveEnt()">Update</button><button class="btn ghost" onclick="$('te-box').classList.add('hidden')">Cancel</button></div>
       </div>
       <div class="box">
@@ -213,17 +251,24 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
           <div><label>Unit (Min – Max)</label><div class="row"><input id="ef-u1" type="number" placeholder="Min" oninput="drawEnt()"><input id="ef-u2" type="number" placeholder="Max" oninput="drawEnt()"></div></div>
           <div><label>সার্চ</label><input id="ef-q" placeholder="নাম / মোবাইল / Remarks" oninput="drawEnt()"></div>
         </div>
-        <div class="row" style="align-items:center;margin-top:8px"><div id="ef-sum" style="font-size:13px"></div><button class="btn ghost" style="margin-top:0;flex:0 0 100px;padding:8px" onclick="clearEf()">Clear</button></div>
+        <div class="row" style="align-items:center;margin-top:8px;flex-wrap:wrap"><div id="ef-sum" style="font-size:13px;flex:1 1 220px"></div><button class="btn ghost" style="margin-top:0;flex:0 0 90px;padding:8px" onclick="clearEf()">Clear</button><button class="btn" style="margin-top:0;flex:0 0 140px;padding:8px" onclick="shotEnt()">📷 Screenshot</button></div>
         <div id="tg-ent" style="overflow-x:auto;margin-top:8px"></div>
       </div>
       <div class="box">
         <h3>Data Reset</h3>
-        <div class="muted">অ্যাপ থেকে সব Target ও Daily এন্ট্রি মুছে যাবে। Google Sheet ও Report ট্যাবের ডেটা থাকবে। এরপর উপরে নতুন করে মাস, কাজ ও দিন সেট করুন।</div>
+        <div class="muted">অ্যাপ থেকে সব Target, Daily এন্ট্রি ও Dashboard-এর হিসাব (Dispute গণনাসহ) মুছে যাবে; Dispute ট্যাবে Dispute থাকবে। Google Sheet ও Report ট্যাবের ডেটা থাকবে। এরপর উপরে নতুন করে মাস, কাজ ও দিন সেট করুন।</div>
         <button class="btn red" onclick="resetData()">Data Reset</button>
       </div>
     </div>
 
     <div id="a-dispute" class="hidden">
+      <div id="dp-box" class="box hidden">
+        <h3>Dispute এডিট — <span id="dpe-t"></span></h3>
+        <div class="row"><div><label style="margin-top:0">Date</label><input id="dpe-d" type="date"></div><div><label style="margin-top:0">Status</label><select id="dpe-s"><option>Request Progress</option><option>SM Pending</option><option>Solved</option><option>Pending</option></select></div></div>
+        <div class="row"><div><label>Installation No</label><input id="dpe-i" inputmode="numeric"></div><div><label>Present Reading</label><input id="dpe-r" inputmode="numeric"></div></div>
+        <label>সমস্যার বিবরণ</label><input id="dpe-m">
+        <div class="row"><button class="btn green" onclick="saveDisp()">Update</button><button class="btn ghost" onclick="$('dp-box').classList.add('hidden')">Cancel</button></div>
+      </div>
       <div class="box">
         <h3>Bill Dispute Resolution</h3>
         <div class="row">
@@ -274,11 +319,25 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
   </div>
 </div>
 
+<div id="pdf-m" class="modal hidden"><div class="mbox">
+  <h3>PDF সেটিংস</h3>
+  <label style="margin-top:0">Page Size</label><select id="pd-size"><option>A4</option><option>A3</option><option>Letter</option><option>Legal</option></select>
+  <label>Orientation</label><select id="pd-or"><option value="landscape">Landscape (আড়াআড়ি)</option><option value="portrait">Portrait (লম্বালম্বি)</option></select>
+  <div class="row"><button class="btn green" onclick="dlPdfGo()">Download</button><button class="btn ghost" onclick="$('pdf-m').classList.add('hidden')">Cancel</button></div>
+</div></div>
+<div id="sh-m" class="modal hidden"><div class="mbox">
+  <h3>Screenshot</h3>
+  <img id="sh-img" alt="" style="width:100%;border:1px solid #cfdcee;border-radius:8px">
+  <div class="row"><button class="btn green" onclick="shareShot()">Share</button><button class="btn" onclick="downloadShot()">Download</button></div>
+  <button class="btn ghost" onclick="$('sh-m').classList.add('hidden')">Close</button>
+</div></div>
+<div id="shot" class="ctr"></div>
 <div id="msg"></div>
 
 <script>
-var API_URL='https://script.google.com/macros/s/AKfycbxJzGqu7073S7J8QQVOU2xyGApceqQkZ0iH2IYATnSaYkMWmSsNiZhPytfqntfsUqom/exec'; // Apps Script Web App এর /exec লিংক
-var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],editEnt_=null;
+const OFFICE='Katiahat CCC';
+var API_URL='https://script.google.com/macros/s/AKfycbwSZPLw2upiiyXluRIZiQai5gjeHEsCE_abCqM274oLcUfZmmN-csFii-VgEI1Oa_IG/exec'; // Apps Script Web App এর /exec লিংক
+var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -290,6 +349,7 @@ const stat=(w,done,l)=>'<div>কাজ ('+l+')<b>'+w+'</b></div><div>সম্�
 const SC={'Solved':'#d9f2e3','SM Pending':'#fff0c7','Request Progress':'#d6e3f5','Pending':'#e5e7eb'};
 const badge=s=>'<span class="st" style="background:'+(SC[s]||'#e5e7eb')+'">'+esc(s)+'</span>';
 
+const tc=(t,b)=>!t?'—':(b&&t!==b?'<span style="color:var(--'+(t<b?'green':'red')+');font-weight:700">'+t+'</span> <span class="muted">('+b+')</span>':t);
 function run(fn,arg,cb){
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,arg:arg,auth:auth})})
     .then(r=>r.json()).then(j=>{if(!j.ok){toast('ত্রুটি: '+j.error);return}cb(j.data)})
@@ -317,11 +377,11 @@ function enter(r,mob,pass){
   try{localStorage.setItem('mbm',JSON.stringify(auth))}catch(e){}
   const d=today();
   if(user.role==='admin'){
-    show('scr-admin');$('h-name-a').textContent=user.name;
+    show('scr-admin');$('h-name-a').textContent=user.name+' ('+OFFICE+')';
     $('h-to').value=d;$('h-from').value=d.slice(0,8)+'01';$('tg-m').value=$('ef-m').value=d.slice(0,7);
-    adminTab('home');loadUsers();
+    $('db-m').value=d.slice(0,7);adminTab('dash');loadUsers();
   }else{
-    show('scr-home');$('h-name-r').textContent=user.name;
+    show('scr-home');$('h-name-r').textContent=user.name+' ('+OFFICE+')';
     $('rd-bm').value=d.slice(0,7);$('r-date').value='';
     rTab('daily');
   }
@@ -336,42 +396,48 @@ function rTab(t){
   setTab('scr-home','r-',['daily','dash','disp'],t);
   if(t==='daily')loadHome(false);if(t==='dash')loadDash();if(t==='disp')loadMyDisp();
 }
-function loadHome(keepBm){
-  $('r-date').max=today();
-  run('getHomeData',{date:val('r-date')},d=>{
-    target=d.target;
-    const sel=$('r-remarks');
+const TG={r:0,ad:0},BASE={r:0,ad:0},ip=p=>typeof p==='string'?p:'r';
+function loadHome(p){
+  p=ip(p);const g=n=>$(p+'-'+n);
+  if(p==='ad'&&!val('ad-rd'))return;
+  g('date').max=today();
+  run(p==='ad'?'adminHomeData':'getHomeData',{date:g('date').value,mobile:p==='ad'?val('ad-rd'):''},d=>{
+    TG[p]=d.target;BASE[p]=d.base;
+    const sel=g('remarks');
     sel.innerHTML='<option value="">Reason for not meeting target</option>'+d.settings.remarks.map(r=>'<option>'+esc(r)+'</option>').join('');
     sel.value=d.remarks||'';
-    const P=d.periods||[],mn=P.map(p=>p.from).sort()[0]||'',mx=P.map(p=>p.to).sort().pop()||'';
-    $('r-date').min=mn;$('r-date').max=mx&&mx<today()?mx:today();
-    $('r-date').value=d.date;$('r-bm').value=d.bm?fmtM(d.bm):'—';
-    $('r-per').style.color=d.noPeriod?'var(--red)':'';
-    $('r-per').textContent=d.noPeriod?'⚠ এই তারিখ কোনো বিলিং পিরিয়ডের মধ্যে নেই':(d.period?'পিরিয়ড: '+d.period.from+' → '+d.period.to:'');
-    $('r-last').textContent=d.lastDate?'(শেষ জমা: '+d.lastDate+')':'';
-    $('r-spot').value=d.spot||'';$('r-unit').value=d.unit||'';
-    $('r-month').innerHTML=d.work>0?stat(d.work,d.done,fmtM(d.bm)):'';
-    updateProg();
+    const P=d.periods||[],mn=P.map(q=>q.from).sort()[0]||'',mx=P.map(q=>q.to).sort().pop()||'';
+    g('date').min=mn;g('date').max=mx&&mx<today()?mx:today();
+    g('date').value=d.date;g('bm').value=d.bm?fmtM(d.bm):'—';
+    g('per').style.color=d.noPeriod?'var(--red)':'';
+    g('per').textContent=d.noPeriod?'⚠ এই তারিখ কোনো বিলিং পিরিয়ডের মধ্যে নেই':(d.period?'পিরিয়ড: '+d.period.from+' → '+d.period.to:'');
+    g('last').textContent=d.lastDate?'(শেষ জমা: '+d.lastDate+')':'';
+    g('spot').value=d.spot||'';g('unit').value=d.unit||'';
+    g('month').innerHTML=d.work>0?stat(d.work,d.done,fmtM(d.bm)):'';
+    updateProg(p);
   });
 }
-function updateProg(){
-  const s=Number(val('r-spot'))||0,p=target>0?Math.min(100,Math.round(s/target*100)):0;
-  $('r-bar').style.width=p+'%';
-  $('r-prog').textContent='Target: '+target+' | Completed: '+s;
-  const sel=$('r-remarks'),met=target>0&&s>=target;let has=null;
+function updateProg(p){
+  p=ip(p);const g=n=>$(p+'-'+n),tg=TG[p],bs=BASE[p]||0;
+  const s=Number(g('spot').value)||0,pc=tg>0?Math.min(100,Math.round(s/tg*100)):0;
+  g('bar').style.width=pc+'%';
+  g('prog').innerHTML='Target: <b>'+tc(tg,bs)+'</b> | Completed: '+s;
+  const sel=g('remarks'),met=tg>0&&s>=tg;let has=null;
   [].forEach.call(sel.options,o=>{if(o.value==='Achieved')has=o});
   if(met){if(!has){has=document.createElement('option');has.textContent='Achieved';sel.appendChild(has)}sel.value='Achieved';sel.disabled=true}
   else{if(has)has.remove();sel.disabled=false}
-  $('r-req').textContent=(target>0&&s<target)?'টার্গেট পূরণ হয়নি — Remarks সিলেক্ট করা বাধ্যতামূলক':'';
+  g('req').textContent=(tg>0&&s<tg)?'টার্গেট পূরণ হয়নি — Remarks সিলেক্ট করা বাধ্যতামূলক':'';
 }
-function saveReport(){
-  run('submitReport',{date:val('r-date'),spotBillCount:val('r-spot'),totalUnit:val('r-unit'),remarks:val('r-remarks')},r=>{toast(r.msg);if(r.ok)loadHome(true)});
+function saveReport(p){
+  p=ip(p);const g=n=>$(p+'-'+n);
+  if(p==='ad'&&!val('ad-rd')){toast('রিডার সিলেক্ট করুন');return}
+  run(p==='ad'?'adminSubmitReport':'submitReport',{mobile:p==='ad'?val('ad-rd'):'',date:g('date').value,spotBillCount:g('spot').value,totalUnit:g('unit').value,remarks:g('remarks').value},r=>{toast(r.msg);if(r.ok)loadHome(p)});
 }
 function loadDash(){
   run('getDashboard',{bm:val('rd-bm')},r=>{
     $('rd-stats').innerHTML=r.stats.work>0?stat(r.stats.work,r.stats.done,fmtM(r.stats.bm)):'';
     $('rd-list').innerHTML=r.rows.length?'<table><tr><th>Date</th><th>Bill Month</th><th>Spot Bill</th><th>Unit</th><th>Target</th><th>Remarks</th></tr>'+
-      r.rows.map(x=>'<tr class="'+(x.target>0?(x.spot>=x.target?'good':'bad'):'')+'"><td>'+x.date+'</td><td>'+fmtM(x.bm)+'</td><td>'+x.spot+'</td><td>'+x.unit+'</td><td>'+(x.target||'—')+'</td><td>'+esc(x.remarks)+'</td></tr>').join('')+'</table>':'<span class="muted">কোনো এন্ট্রি নেই</span>';
+      r.rows.map(x=>'<tr class="'+(x.target>0?(x.spot>=x.target?'good':'bad'):'')+'"><td>'+x.date+'</td><td>'+fmtM(x.bm)+'</td><td>'+x.spot+'</td><td>'+x.unit+'</td><td>'+tc(x.target,x.base)+'</td><td>'+esc(x.remarks)+'</td></tr>').join('')+'</table>':'<span class="muted">কোনো এন্ট্রি নেই</span>';
   });
 }
 function saveDispute(){
@@ -389,11 +455,11 @@ function loadMyDisp(){
 
 /* ---------- Admin ---------- */
 function adminTab(t){
-  setTab('scr-admin','a-',['home','users','target','dispute','report','settings'],t);
-  if(t==='home')loadSummary();if(t==='users')loadUsers();if(t==='target')loadTarget();if(t==='dispute')loadDisputes();if(t==='settings')loadSettings();
+  setTab('scr-admin','a-',['dash','home','daily','users','target','dispute','report','settings'],t);
+  if(t==='dash')loadAdash();if(t==='daily'&&val('ad-rd'))loadHome('ad');if(t==='home')loadSummary();if(t==='users')loadUsers();if(t==='target')loadTarget();if(t==='dispute')loadDisputes();if(t==='settings')loadSettings();
 }
 function renderModel(m){
-  let h='<h3 style="margin:0">'+esc(m.title)+'</h3><div class="muted">'+esc(m.range)+'</div>';
+  let h='<div style="font-size:13px;font-weight:700;color:var(--red)">'+esc(m.office||OFFICE)+'</div><h3 style="margin:0">'+esc(m.title)+'</h3><div class="muted">'+esc(m.range)+'</div>';
   (m.info||[]).forEach(i=>h+='<div style="font-size:13px;margin-top:6px">'+esc(i)+'</div>');
   m.tables.forEach(t=>{
     if(t.title)h+='<h3 style="margin:14px 0 0">'+esc(t.title)+'</h3>';
@@ -401,6 +467,20 @@ function renderModel(m){
       t.rows.map(r=>'<tr>'+r.map(c=>'<td class="'+(c==='Fail'?'bad':c==='Achieved'?'good':'')+'">'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>';
   });
   return h;
+}
+function loadAdash(){
+  const m=val('db-m');
+  if(!m){$('db-card').innerHTML='<div style="padding:16px" class="muted">Billing Month সিলেক্ট করুন</div>';return}
+  run('adminDashboard',{month:m},r=>{
+    const c=(k,l,v)=>'<div class="kc '+k+'"><span>'+l+'</span><b>'+v+'</b></div>',d=r.disputes;
+    const col=p=>p>=100?'#1f9d57':p<50?'#d93a49':'#e07b00';
+    const chip=(l,n,bg,fg)=>n?'<span class="st" style="background:'+bg+';color:'+fg+';margin:3px 6px 0 0">'+l+': '+n+'</span>':'';
+    $('db-card').innerHTML='<div class="dbh"><div style="font-size:12px;opacity:.85">'+OFFICE+'</div><div style="font-size:20px;font-weight:700">Dashboard — '+fmtM(r.bm)+'</div>'+(r.period?'<div style="font-size:12px;opacity:.85">পিরিয়ড: '+r.period.from+' → '+r.period.to+'</div>':'')+'</div>'+
+      '<div class="kg">'+c('k1','মোট কাজ',r.work)+c('k2','মোট বিল হয়েছে',r.done)+c('k3','কাজ হয়েছে',r.pct+'%')+c('k4','Pending',r.pending)+c('k6','মোট ইউনিট',r.unit)+c('k5','বিল Dispute',d.total)+'</div>'+
+      '<div style="padding:0 14px 6px"><div class="pb"><i style="width:'+Math.min(100,r.pct)+'%;background:'+col(r.pct)+'"></i></div></div>'+
+      '<div style="padding:6px 14px 10px">'+chip('Request Progress',d['Request Progress'],'#d6e3f5','#12264a')+chip('SM Pending',d['SM Pending'],'#fff0c7','#8a6100')+chip('Solved',d['Solved'],'#d9f2e3','#146c3b')+chip('অন্যান্য',d.other,'#e5e7eb','#374151')+'</div>'+
+      (r.readers.length?'<div style="padding:4px 14px 16px"><div style="font-weight:700;margin-bottom:6px">রিডার অনুযায়ী</div>'+r.readers.map(q=>{const p=q.work>0?Math.round(q.done/q.work*100):0;return '<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+esc(q.name)+'</span><b style="color:'+col(p)+'">'+q.done+' / '+q.work+' ('+p+'%)</b></div><div class="pb" style="height:10px"><i style="width:'+Math.min(100,p)+'%;background:'+col(p)+'"></i></div></div>'}).join('')+'</div>':'<div style="padding:4px 14px 16px" class="muted">এই মাসের কোনো Target/এন্ট্রি নেই</div>');
+  });
 }
 function loadSummary(){
   const f=val('h-from'),t=val('h-to');
@@ -413,7 +493,7 @@ function loadUsers(){
   run('adminListUsers',{},list=>{
     users=list;
     $('u-list').innerHTML='<table><tr><th>নাম</th><th>Role</th><th></th></tr>'+list.map((u,i)=>'<tr><td>'+esc(u.name)+'<br><span class="muted">'+u.mobile+(u.active?'':' · নিষ্ক্রিয়')+'</span></td><td><span class="pill '+(u.role==='admin'?'admin':'')+'">'+(u.role==='admin'?'Admin':'Reader')+'</span></td><td><button class="link" onclick="editUser('+i+')">Edit</button></td></tr>').join('')+'</table>';
-    $('p-mob').innerHTML=list.filter(u=>u.role!=='admin').map(u=>'<option value="'+u.mobile+'">'+esc(u.name)+' ('+u.mobile+')</option>').join('');
+    const ro=list.filter(u=>u.role!=='admin').map(u=>'<option value="'+u.mobile+'">'+esc(u.name)+' ('+u.mobile+')</option>').join('');$('p-mob').innerHTML=ro;const pv=$('ad-rd').value;$('ad-rd').innerHTML=ro;if(pv)$('ad-rd').value=pv;
   });
 }
 function editUser(i){
@@ -451,13 +531,25 @@ function applyDays(){tgRows.forEach((u,i)=>{$('td'+i).value=val('tg-days');tcalc
 function loadTarget(){
   const m=val('tg-m');
   run('adminTargetData',{month:m},r=>{
-    tgRows=r.readers;tgEntries=r.entries;
+    tgRows=r.readers;tgEntries=r.entries;tgRemarks=r.remarks||[];
     $('tg-pf').value=r.period?r.period.from:'';$('tg-pt').value=r.period?r.period.to:'';
     $('tg-pl').innerHTML=(r.periods||[]).map(x=>'<span class="chip" style="padding:6px 12px">'+fmtM(x.month)+': '+x.from+' → '+x.to+'</span>').join('');
     $('tg-list').innerHTML=!m?'<span class="muted">Billing Month সিলেক্ট করুন</span>':!r.readers.length?'<span class="muted">কোনো রিডার নেই</span>':
-      '<table><tr><th>রিডার</th><th>কাজ</th><th>দিন</th><th>দৈনিক টার্গেট</th><th>হয়েছে</th><th>Pending</th></tr>'+
-      r.readers.map((u,i)=>'<tr><td>'+esc(u.name)+'</td><td><input class="sm" id="tw'+i+'" type="number" value="'+(u.work||'')+'" oninput="tcalc('+i+')"></td><td><input class="sm" id="td'+i+'" type="number" value="'+(u.days||'')+'" placeholder="'+esc(val('tg-days'))+'" oninput="tcalc('+i+')"></td><td id="tt'+i+'"><b>'+u.daily+'</b></td><td>'+u.done+'</td><td style="color:var(--'+(u.pending>0?'red':'green')+')"><b>'+u.pending+'</b></td></tr>').join('')+'</table>';
+      '<table><tr><th>রিডার</th><th>কাজ</th><th>দিন</th><th>Admin দৈনিক</th><th>বর্তমান দৈনিক</th><th>হয়েছে</th><th>Pending</th><th></th></tr>'+
+      r.readers.map((u,i)=>'<tr><td>'+esc(u.name)+'</td><td><input class="sm" id="tw'+i+'" type="number" value="'+(u.work||'')+'" oninput="tcalc('+i+')"></td><td><input class="sm" id="td'+i+'" type="number" value="'+(u.days||'')+'" placeholder="'+esc(val('tg-days'))+'" oninput="tcalc('+i+')"></td><td id="tt'+i+'"><b>'+u.daily+'</b></td><td id="tc'+i+'">'+tc(u.cur,u.daily)+'</td><td>'+u.done+'</td><td id="tp'+i+'" style="color:var(--'+(u.pending>0?'red':'green')+')"><b>'+u.pending+'</b></td><td><button class="link" onclick="saveOne('+i+')">💾 Save</button></td></tr>').join('')+'</table>';
     buildEf(r.entries);drawEnt();
+  });
+}
+function saveOne(i){
+  const m=val('tg-m');if(!m){toast('Billing Month সিলেক্ট করুন');return}
+  const w=val('tw'+i),d=val('td'+i)||val('tg-days');
+  run('adminSaveTargets',{month:m,items:[{mobile:tgRows[i].mobile,work:w,days:d}]},r=>{
+    toast(tgRows[i].name+': '+r.msg);if(!r.ok)return;
+    const wk=Number(w)||0,dy=Number(d)||26,p=Math.max(0,wk-tgRows[i].done);
+    tgRows[i].work=wk;$('tw'+i).value=wk||'';$('td'+i).value=wk?dy:'';tcalc(i);
+    const left=wk-tgRows[i].done,cur=wk>0&&left>0?Math.ceil(left/Math.max(1,dy-tgRows[i].cnt)):0;$('tc'+i).innerHTML=tc(cur,wk>0?Math.ceil(wk/dy):0);
+    $('tp'+i).innerHTML='<b>'+p+'</b>';$('tp'+i).style.color=p>0?'var(--red)':'var(--green)';
+    run('adminTargetData',{month:m},r2=>{tgEntries=r2.entries;buildEf(r2.entries);drawEnt()}); // এন্ট্রির Target কলাম হালনাগাদ
   });
 }
 function buildEf(list){
@@ -466,6 +558,11 @@ function buildEf(list){
   $('ef-r').innerHTML='<option value="">সব রিডার</option>'+Object.keys(seen).map(k=>'<option value="'+k+'">'+esc(seen[k])+'</option>').join('');
   $('ef-rm').innerHTML='<option value="">সব</option>'+Object.keys(rm).map(k=>'<option>'+esc(k)+'</option>').join('');
   $('ef-r').value=pr;$('ef-rm').value=pm;
+}
+function entHtml(act){
+  return '<table><tr><th>Date</th><th>রিডার</th><th>Bill Month</th><th>Spot</th><th>Unit</th><th>Target</th><th>Remarks</th>'+(act?'<th></th>':'')+'</tr>'+
+    tgView.map((e,i)=>'<tr class="'+(e.target>0?(e.spot>=e.target?'good':'bad'):'')+'"><td>'+e.date+'</td><td>'+esc(e.name)+'</td><td>'+fmtM(e.bm)+'</td><td>'+e.spot+'</td><td>'+e.unit+'</td><td>'+tc(e.target,e.base)+'</td><td>'+esc(e.remarks)+'</td>'+
+      (act?'<td style="background:#f7faff"><button class="link" onclick="editEnt('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delEnt('+i+')">Delete</button></td>':'')+'</tr>').join('')+'</table>';
 }
 function drawEnt(){
   const m=val('ef-m'),f=val('ef-f'),t=val('ef-t'),r=val('ef-r'),s=val('ef-s'),rm=val('ef-rm'),q=val('ef-q').trim().toLowerCase();
@@ -476,8 +573,44 @@ function drawEnt(){
     (!q||(e.name+' '+e.mobile+' '+e.remarks).toLowerCase().includes(q)));
   const ts=tgView.reduce((a,e)=>a+e.spot,0),tu=tgView.reduce((a,e)=>a+e.unit,0);
   $('ef-sum').innerHTML='<b>'+tgView.length+'</b> / '+tgEntries.length+' এন্ট্রি | মোট Spot: <b>'+ts+'</b> | মোট Unit: <b>'+tu+'</b>';
-  $('tg-ent').innerHTML=tgView.length?'<table><tr><th>Date</th><th>রিডার</th><th>Bill Month</th><th>Spot</th><th>Unit</th><th>Target</th><th>Remarks</th><th></th></tr>'+
-    tgView.map((e,i)=>'<tr class="'+(e.target>0?(e.spot>=e.target?'good':'bad'):'')+'"><td>'+e.date+'</td><td>'+esc(e.name)+'</td><td>'+fmtM(e.bm)+'</td><td>'+e.spot+'</td><td>'+e.unit+'</td><td>'+(e.target||'—')+'</td><td>'+esc(e.remarks)+'</td><td style="background:#f7faff"><button class="link" onclick="editEnt('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delEnt('+i+')">Delete</button></td></tr>').join('')+'</table>':'<span class="muted">এই ফিল্টারে কোনো এন্ট্রি নেই</span>';
+  $('tg-ent').innerHTML=tgView.length?entHtml(true):'<span class="muted">এই ফিল্টারে কোনো এন্ট্রি নেই</span>';
+}
+function efDesc(){
+  const p=[],g=(id,l,f)=>{const v=val(id);if(v)p.push(l+': '+(f?f(v):v))};
+  g('ef-m','Billing Month',fmtM);g('ef-f','From');g('ef-t','To');
+  if(val('ef-r'))p.push('রিডার: '+$('ef-r').selectedOptions[0].text);
+  g('ef-s','Status');g('ef-rm','Remarks');
+  if(val('ef-s1')||val('ef-s2'))p.push('Spot: '+(val('ef-s1')||'0')+' – '+(val('ef-s2')||'∞'));
+  if(val('ef-u1')||val('ef-u2'))p.push('Unit: '+(val('ef-u1')||'0')+' – '+(val('ef-u2')||'∞'));
+  g('ef-q','সার্চ');
+  return p.join(' | ')||'কোনো ফিল্টার নেই (সব এন্ট্রি)';
+}
+const safe=s=>String(s||'').replace(/[\\\/:*?"<>|]+/g,'').trim().replace(/\s+/g,'_');
+let shotUrl='',shotBlob=null,shotFile='screenshot.png';
+const shotBase=()=>(val('ef-r')?safe($('ef-r').selectedOptions[0].text):'Daily_Entries')+'_'+today();
+async function snap(el,name){
+  if(!window.html2canvas){toast('Screenshot লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন');return false}
+  toast('স্ক্রিনশট তৈরি হচ্ছে...');
+  try{
+    const cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true});
+    shotUrl=cv.toDataURL('image/png');shotFile=safe(name)+'.png';shotBlob=null;
+    cv.toBlob(b=>{shotBlob=b},'image/png');
+    $('sh-img').src=shotUrl;$('sh-m').classList.remove('hidden');return true;
+  }catch(e){toast('স্ক্রিনশট তৈরি করা যায়নি');return false}
+}
+async function shotEnt(){
+  if(!tgView.length){toast('স্ক্রিনশট নেওয়ার মতো এন্ট্রি নেই');return}
+  const el=$('shot');
+  el.innerHTML='<div style="background:#12264a;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;text-align:left"><img src="logo.png" style="width:44px;height:44px;border-radius:9px;background:#fff;object-fit:contain"><div><div style="font-size:12px;color:#b7c9e8">'+OFFICE+' · '+today()+'</div><div style="font-size:20px;font-weight:700">Daily এন্ট্রি রিপোর্ট</div></div></div>'+
+    '<div style="padding:10px 18px;font-size:13px;background:#e6f0fc">'+esc(efDesc())+'<br>'+$('ef-sum').innerHTML+'</div><div style="padding:8px 12px 14px">'+entHtml(false)+'</div>';
+  await snap(el,shotBase());el.innerHTML='';
+}
+function downloadShot(){const a=document.createElement('a');a.href=shotUrl;a.download=shotFile;a.click()}
+async function shareShot(){
+  if(!shotBlob){toast('একটু অপেক্ষা করে আবার চাপুন');return}
+  const f=new File([shotBlob],shotFile,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:OFFICE})}catch(e){}}
+  else{downloadShot();toast('এই ডিভাইসে সরাসরি শেয়ার নেই — ছবি ডাউনলোড হয়েছে, সেখান থেকে শেয়ার করুন')}
 }
 function clearEf(){['ef-m','ef-f','ef-t','ef-r','ef-s','ef-rm','ef-s1','ef-s2','ef-u1','ef-u2','ef-q'].forEach(i=>$(i).value='');drawEnt()}
 function saveTargets(){
@@ -487,7 +620,8 @@ function saveTargets(){
 }
 function editEnt(i){
   const e=tgView[i];editEnt_=e;$('te-t').textContent=e.name+' · '+e.date;
-  $('te-spot').value=e.spot;$('te-unit').value=e.unit;$('te-bm').value=e.bm;$('te-rem').value=e.remarks;
+  $('te-spot').value=e.spot;$('te-unit').value=e.unit;$('te-bm').value=e.bm;const ro=['',...tgRemarks,'Achieved'];if(e.remarks&&!ro.includes(e.remarks))ro.push(e.remarks);
+  $('te-rem').innerHTML=ro.map(q=>'<option value="'+esc(q)+'">'+(q||'—')+'</option>').join('');$('te-rem').value=e.remarks;
   $('te-box').classList.remove('hidden');$('te-box').scrollIntoView({behavior:'smooth'});
 }
 function saveEnt(){
@@ -504,14 +638,28 @@ function resetData(){
 }
 
 /* Dispute */
+var dpList=[],dpCur=null;
 function loadDisputes(){
   run('adminListDisputes',{status:val('dp-filter'),month:val('dp-m')},list=>{
-    const ST=['Request Progress','SM Pending','Solved'];
-    $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th></tr>'+list.map(d=>{
+    dpList=list;const ST=['Request Progress','SM Pending','Solved'];
+    $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th><th></th></tr>'+list.map((d,i)=>{
       const o=ST.indexOf(d.status)<0?[d.status].concat(ST):ST;
-      return '<tr><td>'+d.date+'</td><td>'+esc(d.name)+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>';
+      return '<tr><td>'+d.date+'</td><td>'+esc(d.name)+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td><td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td></tr>';
     }).join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
+}
+function editDisp(i){
+  const d=dpList[i];dpCur=d;$('dpe-t').textContent=d.name+' · '+d.date;
+  $('dpe-d').value=d.date;$('dpe-s').value=d.status;$('dpe-i').value=d.inst;$('dpe-r').value=d.reading;$('dpe-m').value=d.remarks;
+  $('dp-box').classList.remove('hidden');$('dp-box').scrollIntoView({behavior:'smooth'});
+}
+function saveDisp(){
+  const d=dpCur;
+  run('adminUpdateDispute',{row:d.row,mobile:d.mobile,date:d.date,newDate:val('dpe-d'),inst:val('dpe-i'),reading:val('dpe-r'),remarks:val('dpe-m'),status:val('dpe-s')},r=>{toast(r.msg);if(r.ok){$('dp-box').classList.add('hidden');loadDisputes()}});
+}
+function delDisp(i){
+  const d=dpList[i];if(!confirm(d.name+' — '+d.date+' এর Dispute ডিলিট করবেন?'))return;
+  run('adminDeleteDispute',{row:d.row,mobile:d.mobile,date:d.date},r=>{toast(r.msg);if(r.ok)loadDisputes()});
 }
 function resolve(row,status){run('adminResolveDispute',{row:row,status:status},r=>toast(r.msg))}
 
@@ -523,16 +671,46 @@ function genReport(){
   lastReq={kind:kind,from:f,to:t,month:val('p-bm'),mobile:val('p-mob')};
   run('adminReport',lastReq,m=>{lastModel=m;$('p-out').innerHTML=renderModel(m);$('p-out').classList.remove('hidden');$('p-dl').classList.remove('hidden')});
 }
-function dlPdf(){
-  if(!lastReq)return;toast('PDF তৈরি হচ্ছে...');
-  run('generateReportPdf',lastReq,r=>{toast('PDF ডাউনলোড হচ্ছে');const a=document.createElement('a');a.href='data:application/pdf;base64,'+r.base64;a.download=r.fileName;a.click()});
+const baseName=()=>lastModel&&lastModel.reader?safe(lastModel.reader)+'_'+today():'Report_'+lastReq.kind+'_'+today();
+function dlPdf(){if(lastReq)$('pdf-m').classList.remove('hidden')}
+function dlPdfGo(){
+  $('pdf-m').classList.add('hidden');toast('PDF তৈরি হচ্ছে...');
+  run('generateReportPdf',Object.assign({},lastReq,{size:val('pd-size'),orient:val('pd-or')}),r=>{
+    toast('PDF ডাউনলোড হচ্ছে');const a=document.createElement('a');a.href='data:application/pdf;base64,'+r.base64;a.download=r.fileName;a.click();
+  });
 }
-function dlXls(){
-  if(!lastModel)return;if(!window.XLSX){toast('Excel লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন');return}
-  const a=[[lastModel.title],[lastModel.range]].concat((lastModel.info||[]).map(i=>[i]));
-  lastModel.tables.forEach(t=>{a.push([]);if(t.title)a.push([t.title]);a.push(t.head);t.rows.forEach(r=>a.push(r))});
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Report');
-  XLSX.writeFile(wb,'Report_'+lastReq.kind+'_'+today()+'.xlsx');
+const XC={'Achieved':['D9F2E3','146C3B'],'Fail':['FBE0E3','A31F2D'],'Solved':['D9F2E3','146C3B'],'SM Pending':['FFF0C7','8A6100'],'Request Progress':['D6E3F5','12264A']};
+async function dlXls(){
+  if(!lastModel)return;if(!window.ExcelJS){toast('Excel লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন');return}
+  const m=lastModel,wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Report'),W=[];
+  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}}),bd={style:'thin',color:{argb:'FFB7C9E8'}},border={top:bd,left:bd,bottom:bd,right:bd};
+  ws.addRow([m.office||OFFICE]).getCell(1).font={bold:true,size:18,color:{argb:'FF12264A'}};
+  ws.addRow([m.title]).getCell(1).font={bold:true,size:16,color:{argb:'FF2B6CC4'}};
+  ws.addRow([m.range]).getCell(1).font={color:{argb:'FF58708F'}};
+  (m.info||[]).forEach(i=>{ws.addRow([i]).getCell(1).font={bold:true,color:{argb:'FF12264A'}}});
+  m.tables.forEach(t=>{
+    ws.addRow([]);
+    if(t.title)ws.addRow([t.title]).getCell(1).font={bold:true,size:13,color:{argb:'FFD93A49'}};
+    ws.addRow(t.head).eachCell(c=>{c.fill=fill('12264A');c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=border});
+    t.head.forEach((h,i)=>{W[i]=Math.max(W[i]||8,String(h).length+4)});
+    t.rows.forEach((row,ri)=>{
+      const rw=ws.addRow(row);
+      row.forEach((v,i)=>{
+        const c=rw.getCell(i+1),s=String(v==null?'':v),h=t.head[i];
+        let bg=ri%2?'EEF4FC':'FFFFFF',fg=null;
+        if(XC[s]){bg=XC[s][0];fg=XC[s][1]}
+        else if(h==='Pending'&&s!==''&&!isNaN(Number(s)))fg=Number(s)>0?'A31F2D':'146C3B';
+        else if(h==='%'&&/%$/.test(s)){const p=parseInt(s,10);fg=p>=100?'146C3B':p<50?'A31F2D':'B45F06'}
+        c.fill=fill(bg);c.border=border;c.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+        if(fg)c.font={bold:true,color:{argb:'FF'+fg}};
+        W[i]=Math.max(W[i]||8,Math.min(s.length+3,40));
+      });
+    });
+  });
+  W.forEach((w,i)=>{ws.getColumn(i+1).width=Math.min(w,40)});
+  const buf=await wb.xlsx.writeBuffer();
+  const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a=document.createElement('a');a.href=url;a.download=baseName()+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 
 /* Settings */
