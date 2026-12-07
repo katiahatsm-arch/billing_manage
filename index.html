@@ -456,10 +456,12 @@ let DBM='';
 function showBm(){
   const d=val('d-date');
   if(!d){$('d-bm').textContent='';DBM='';return}
-  run('getBmForDate',{date:d},r=>{
+  // Daily Report-এর মতোই getHomeData থেকে বিলিং মাস ও পিরিয়ড
+  run('getHomeData',{date:d},r=>{
     DBM=r.bm||'';
     const e=$('d-bm');
-    e.innerHTML=DBM?'Billing Month : <b>'+esc(r.label)+'</b>':'<span style="color:var(--red)">'+esc(r.label)+'</span>';
+    e.innerHTML=DBM?'Billing Month : <b>'+fmtM(r.bm)+'</b>'+(r.period?' (পিরিয়ড: '+r.period.from+' → '+r.period.to+')':'')
+                   :'<span>এই তারিখ কোনো বিলিং পিরিয়ডে পড়ে না, Dispute করা যাবে না</span>';
     e.style.color=DBM?'':'var(--red)';
   });
 }
