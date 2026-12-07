@@ -133,6 +133,9 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       <div class="box">
         <h3>Bill Dispute</h3>
         <select id="d-type"><option value="">Select Dispute Type</option><option>Bill Delete</option><option>Bill Not Print</option></select>
+        <label style="margin-top:12px">তারিখ</label>
+        <input id="d-date" type="date" onchange="showBm()">
+        <div id="d-bm" class="muted" style="margin-top:6px"></div>
         <div class="row" style="margin-top:12px">
           <input id="d-inst" inputmode="numeric" placeholder="Installation No (Numeric)">
           <input id="d-read" inputmode="numeric" placeholder="Present Reading">
@@ -336,7 +339,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbzIMgD-yVJZGOoQni0yTQ03SaJlAybgbluFBUZraOakgbLMU8jW8uJ84_pCbpJvMpqb/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbwuZgeok1m01p_R0m6sOAZvxQmHq1xeAnyR7BE4jbXvm3v39zZiuteGkfgHwMo1u_Gp/exec'; // Apps Script Web App এর /exec লিংক
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -394,7 +397,7 @@ function logout(){
 /* ---------- Reader ---------- */
 function rTab(t){
   setTab('scr-home','r-',['daily','dash','disp'],t);
-  if(t==='daily')loadHome(false);if(t==='dash')loadDash();if(t==='disp')loadMyDisp();
+  if(t==='daily')loadHome(false);if(t==='dash')loadDash();if(t==='disp'){if(!val('d-date'))$('d-date').value=today();showBm();loadMyDisp();}
 }
 const TG={r:0,ad:0},BASE={r:0,ad:0},ip=p=>typeof p==='string'?p:'r';
 function loadHome(p){
@@ -442,9 +445,14 @@ function loadDash(){
 }
 function saveDispute(){
   if(!val('d-type')){toast('Dispute Type সিলেক্ট করুন');return}
-  run('submitDispute',{date:today(),installationNo:val('d-inst'),presentReading:val('d-read'),remarks:val('d-type')+(val('d-rem')?' — '+val('d-rem'):'')},r=>{
+  run('submitDispute',{date:val('d-date')||today(),installationNo:val('d-inst'),presentReading:val('d-read'),remarks:val('d-type')+(val('d-rem')?' — '+val('d-rem'):'')},r=>{
     toast(r.msg);if(r.ok){['d-inst','d-read','d-rem','d-type'].forEach(i=>$(i).value='');loadMyDisp()}
   });
+}
+function showBm(){
+  const d=val('d-date');
+  if(!d){$('d-bm').textContent='';return}
+  run('getBmForDate',{date:d},r=>{$('d-bm').textContent='বিলিং মাস: '+(r.bm?r.label:r.label)});
 }
 function loadMyDisp(){
   run('getMyDisputes',{month:val('rm-m')},l=>{
