@@ -105,7 +105,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <label style="margin-top:0">Date <span id="r-last" class="muted"></span></label>
         <input id="r-date" type="date" onchange="loadHome(false)">
         <label>Billing Month</label>
-        <input id="r-bm" readonly><div id="r-per" class="muted" style="margin-top:4px"></div>
+        <div id="r-bmt" class="muted" style="margin-top:2px"></div><input id="r-bm" type="hidden"><div id="r-per" class="hidden"></div>
         <div class="row" style="margin-top:12px">
           <input id="r-spot" type="number" inputmode="numeric" placeholder="Spot Bill Count" oninput="updateProg()">
           <input id="r-unit" type="number" inputmode="numeric" placeholder="Total Unit">
@@ -181,7 +181,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <h3>Daily Report (রিডারের নামে এন্ট্রি)</h3>
         <label style="margin-top:0">রিডার</label><select id="ad-rd" onchange="loadHome('ad')"></select>
         <label>Date <span id="ad-last" class="muted"></span></label><input id="ad-date" type="date" onchange="loadHome('ad')">
-        <label>Billing Month</label><input id="ad-bm" readonly><div id="ad-per" class="muted" style="margin-top:4px"></div>
+        <label>Billing Month</label><div id="ad-bmt" class="muted" style="margin-top:2px"></div><input id="ad-bm" type="hidden"><div id="ad-per" class="hidden"></div>
         <div class="row" style="margin-top:12px"><input id="ad-spot" type="number" inputmode="numeric" placeholder="Spot Bill Count" oninput="updateProg('ad')"><input id="ad-unit" type="number" inputmode="numeric" placeholder="Total Unit"></div>
         <label>Daily Target</label><div class="bar"><i id="ad-bar"></i></div><div id="ad-prog" style="font-size:14px">Target: 0 | Completed: 0</div>
         <div id="ad-month" class="stats"></div>
@@ -339,7 +339,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbwuZgeok1m01p_R0m6sOAZvxQmHq1xeAnyR7BE4jbXvm3v39zZiuteGkfgHwMo1u_Gp/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbyfJEhyhqu814D_YNRyOPeONcAf3PU7kBOY8LrTC8-_uStG117DBxG15drwlUjOWq-y/exec'; // Apps Script Web App এর /exec লিংক
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -412,6 +412,8 @@ function loadHome(p){
     const P=d.periods||[],mn=P.map(q=>q.from).sort()[0]||'',mx=P.map(q=>q.to).sort().pop()||'';
     g('date').min=mn;g('date').max=mx&&mx<today()?mx:today();
     g('date').value=d.date;g('bm').value=d.bm?fmtM(d.bm):'—';
+    g('bmt').innerHTML=d.bm?'<b>Billing Month : '+fmtM(d.bm)+'</b>'+(d.period?' (পিরিয়ড: '+d.period.from+' → '+d.period.to+')':''):(d.noPeriod?'⚠ এই তারিখ কোনো বিলিং পিরিয়ডের মধ্যে নেই':'');
+    g('bmt').style.color=d.noPeriod?'var(--red)':'';
     g('per').style.color=d.noPeriod?'var(--red)':'';
     g('per').textContent=d.noPeriod?'⚠ এই তারিখ কোনো বিলিং পিরিয়ডের মধ্যে নেই':(d.period?'পিরিয়ড: '+d.period.from+' → '+d.period.to:'');
     g('last').textContent=d.lastDate?'(শেষ জমা: '+d.lastDate+')':'';
@@ -445,14 +447,21 @@ function loadDash(){
 }
 function saveDispute(){
   if(!val('d-type')){toast('Dispute Type সিলেক্ট করুন');return}
+  if(!DBM){toast('এই তারিখ Admin-এর সেট করা বিলিং পিরিয়ডে পড়ে না, তাই Dispute করা যাবে না');return}
   run('submitDispute',{date:val('d-date')||today(),installationNo:val('d-inst'),presentReading:val('d-read'),remarks:val('d-type')+(val('d-rem')?' — '+val('d-rem'):'')},r=>{
     toast(r.msg);if(r.ok){['d-inst','d-read','d-rem','d-type'].forEach(i=>$(i).value='');loadMyDisp()}
   });
 }
+let DBM='';
 function showBm(){
   const d=val('d-date');
-  if(!d){$('d-bm').textContent='';return}
-  run('getBmForDate',{date:d},r=>{$('d-bm').textContent='বিলিং মাস: '+(r.bm?r.label:r.label)});
+  if(!d){$('d-bm').textContent='';DBM='';return}
+  run('getBmForDate',{date:d},r=>{
+    DBM=r.bm||'';
+    const e=$('d-bm');
+    e.innerHTML=DBM?'Billing Month : <b>'+esc(r.label)+'</b>':'<span style="color:var(--red)">'+esc(r.label)+'</span>';
+    e.style.color=DBM?'':'var(--red)';
+  });
 }
 function loadMyDisp(){
   run('getMyDisputes',{month:val('rm-m')},l=>{
