@@ -352,7 +352,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbx9Xkze4_W_3YXFy0tnkLUNp-Kd-cZvV1pDXq23oZZvCsw7piKi2Rl57sAKUKDnC2hr/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbzZ9Ss2s_jnh8RWnlUFpWd9yaoc4iXhwH5ayt_KqUJ9ZmHzmP4o4W0KUmD6057pVHbT/exec'; // Apps Script Web App এর /exec লিংক
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -675,9 +675,9 @@ var dpList=[],dpCur=null;
 function loadDisputes(){
   run('adminListDisputes',{status:val('dp-filter'),month:val('dp-m')},list=>{
     dpList=list;const ST=['Request Progress','SM Pending','Solved'];
-    $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th><th></th></tr>'+list.map((d,i)=>{
+    $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Name</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th><th></th></tr>'+list.map((d,i)=>{
       const o=ST.indexOf(d.status)<0?[d.status].concat(ST):ST;
-      return '<tr><td>'+d.date+'</td><td>'+esc(d.name)+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td><td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td></tr>';
+      return '<tr><td>'+d.date+'</td><td>'+esc(d.uname||d.mobile)+'</td><td>'+esc(d.name||'')+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td><td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td></tr>';
     }).join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
 }
