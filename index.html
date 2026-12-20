@@ -137,10 +137,17 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <input id="d-date" type="date" onchange="showBm()">
         <div id="d-bm" class="muted" style="margin-top:6px"></div>
         <div class="row" style="margin-top:12px">
-          <input id="d-inst" inputmode="numeric" placeholder="Installation No (Numeric)" oninput="lookName('d-inst','d-name')">
+          <input id="d-inst" inputmode="numeric" placeholder="Installation No (Numeric)" oninput="lookName('d-inst','d-name','d-meter')">
           <input id="d-read" inputmode="numeric" placeholder="Present Reading">
         </div>
         <input id="d-name" readonly placeholder="Name (auto from Master)">
+        <input id="d-meter" readonly placeholder="Meter No (auto from Master)">
+        <label>সঠিক রিডিং-এর ছবি আপলোড</label>
+        <div class="row">
+          <input id="d-photo-c" type="file" accept="image/*" capture="environment" onchange="addPhotos('d',this)">
+          <input id="d-photo-g" type="file" accept="image/*" multiple onchange="addPhotos('d',this)">
+        </div>
+        <div id="d-photos" class="muted" style="margin-top:6px"></div>
         <input id="d-rem" style="margin-top:12px" placeholder="Remarks">
         <button class="btn" onclick="saveDispute()">Submit Dispute</button>
       </div>
@@ -272,8 +279,15 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <label>Dispute Type</label><select id="dp-type"><option value="">Select Dispute Type</option><option>Bill Delete</option><option>Bill Not Print</option></select>
         <label>তারিখ</label><input id="dp-date" type="date" onchange="showAdBm()">
         <div id="dp-bm" class="muted" style="margin-top:6px"></div>
-        <div class="row" style="margin-top:12px"><input id="dp-inst" inputmode="numeric" placeholder="Installation No (Numeric)" oninput="lookName('dp-inst','dp-name')"><input id="dp-read" inputmode="numeric" placeholder="Present Reading"></div>
+        <div class="row" style="margin-top:12px"><input id="dp-inst" inputmode="numeric" placeholder="Installation No (Numeric)" oninput="lookName('dp-inst','dp-name','dp-meter')"><input id="dp-read" inputmode="numeric" placeholder="Present Reading"></div>
         <input id="dp-name" readonly placeholder="Name (auto from Master)">
+        <input id="dp-meter" readonly placeholder="Meter No (auto from Master)">
+        <label>সঠিক রিডিং-এর ছবি আপলোড</label>
+        <div class="row">
+          <input id="dp-photo-c" type="file" accept="image/*" capture="environment" onchange="addPhotos('dp',this)">
+          <input id="dp-photo-g" type="file" accept="image/*" multiple onchange="addPhotos('dp',this)">
+        </div>
+        <div id="dp-photos" class="muted" style="margin-top:6px"></div>
         <input id="dp-rem" style="margin-top:12px" placeholder="Remarks">
         <button class="btn" onclick="adminSaveDispute()">Submit Dispute</button>
         <div class="muted" style="margin-top:8px">এন্ট্রি নির্বাচিত রিডারের নামে সেভ হবে; তারিখ অবশ্যই Admin-এর সেট করা বিলিং পিরিয়ডে পড়তে হবে।</div>
@@ -306,6 +320,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <label class="opt"><input type="radio" name="pk" value="single_percent"> Single Reader Wise %</label>
         <label class="opt"><input type="radio" name="pk" value="single_dispute"> Single Reader Wise Bill Dispute</label>
         <label class="opt"><input type="radio" name="pk" value="single_daily"> Single Reader Date Wise Details</label>
+        <label class="opt"><input type="radio" name="pk" value="datewise_count"> Date wise All Meter Reader Bill Count</label>
         <label>Single Reader হলে রিডার সিলেক্ট করুন</label>
         <select id="p-mob"></select>
         <button class="btn" onclick="genReport()">View Report</button>
@@ -352,7 +367,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbzZ9Ss2s_jnh8RWnlUFpWd9yaoc4iXhwH5ayt_KqUJ9ZmHzmP4o4W0KUmD6057pVHbT/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbyWAIBapYXApnNwUBrcNmTWBu7DmMN-JKNUid_1cYRGSg_M1hP1hoIAgenutU8rA9Ge/exec'; // Apps Script Web App এর /exec লিংক
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -449,7 +464,14 @@ function updateProg(p){
 function saveReport(p){
   p=ip(p);const g=n=>$(p+'-'+n);
   if(p==='ad'&&!val('ad-rd')){toast('রিডার সিলেক্ট করুন');return}
-  run(p==='ad'?'adminSubmitReport':'submitReport',{mobile:p==='ad'?val('ad-rd'):'',date:g('date').value,spotBillCount:g('spot').value,totalUnit:g('unit').value,remarks:g('remarks').value},r=>{toast(r.msg);if(r.ok)loadHome(p)});
+  if(g('spot').value===''||g('unit').value===''){toast('Spot Bill Count ও Total Unit — দুটোই দিতে হবে');return}
+  run(p==='ad'?'adminSubmitReport':'submitReport',{mobile:p==='ad'?val('ad-rd'):'',date:g('date').value,spotBillCount:g('spot').value,totalUnit:g('unit').value,remarks:g('remarks').value},r=>{
+    toast(r.msg);
+    if(r.ok){loadHome(p);
+      if(r.wa){window.open(r.wa.admin||r.wa.reader,'_blank'); // Admin-এর WhatsApp
+        if(r.wa.admin&&r.wa.reader)setTimeout(()=>window.open(r.wa.reader,'_blank'),1500);} // রিডারের WhatsApp
+    }
+  });
 }
 function loadDash(){
   run('getDashboard',{bm:val('rd-bm')},r=>{
@@ -461,8 +483,8 @@ function loadDash(){
 function saveDispute(){
   if(!val('d-type')){toast('Dispute Type সিলেক্ট করুন');return}
   if(!DBM){toast('এই তারিখ Admin-এর সেট করা বিলিং পিরিয়ডে পড়ে না, তাই Dispute করা যাবে না');return}
-  run('submitDispute',{date:val('d-date')||today(),installationNo:val('d-inst'),presentReading:val('d-read'),remarks:val('d-type')+(val('d-rem')?' — '+val('d-rem'):'')},r=>{
-    toast(r.msg);if(r.ok){['d-inst','d-read','d-rem','d-type','d-name'].forEach(i=>$(i).value='');loadMyDisp()}
+  run('submitDispute',{date:val('d-date')||today(),installationNo:val('d-inst'),presentReading:val('d-read'),remarks:val('d-type')+(val('d-rem')?' — '+val('d-rem'):''),photos:PH.d},r=>{
+    toast(r.msg);if(r.ok){['d-inst','d-read','d-rem','d-type','d-name','d-meter'].forEach(i=>$(i).value='');PH.d=[];$('d-photos').textContent='';loadMyDisp()}
   });
 }
 let DBM='';
@@ -675,9 +697,10 @@ var dpList=[],dpCur=null;
 function loadDisputes(){
   run('adminListDisputes',{status:val('dp-filter'),month:val('dp-m')},list=>{
     dpList=list;const ST=['Request Progress','SM Pending','Solved'];
-    $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Name</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th><th></th></tr>'+list.map((d,i)=>{
+    $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Name</th><th>Meter</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th><th></th></tr>'+list.map((d,i)=>{
       const o=ST.indexOf(d.status)<0?[d.status].concat(ST):ST;
-      return '<tr><td>'+d.date+'</td><td>'+esc(d.uname||d.mobile)+'</td><td>'+esc(d.name||'')+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td><td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td></tr>';
+      const ph=d.photo?'<a href="'+d.photo.split(' , ')[0]+'" target="_blank">📷</a>':'';
+      return '<tr><td>'+d.date+'</td><td>'+esc(d.uname||d.mobile)+'</td><td>'+esc(d.name||'')+'</td><td>'+esc(d.meter||'')+'</td><td>'+esc(d.inst)+' '+ph+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td><td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td></tr>';
     }).join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
 }
@@ -695,14 +718,31 @@ function delDisp(i){
   run('adminDeleteDispute',{row:d.row,mobile:d.mobile,date:d.date},r=>{toast(r.msg);if(r.ok)loadDisputes()});
 }
 function resolve(row,status){run('adminResolveDispute',{row:row,status:status},r=>toast(r.msg))}
-/* Installation No → নাম (Master শিট থেকে, read-only) */
+/* Installation No → নাম + মিটার নং (Master শিট থেকে, read-only) */
 let nmT=null;
-function lookName(inp,out){
+function lookName(inp,out,outMeter){
   clearTimeout(nmT);
   nmT=setTimeout(()=>{const no=val(inp).replace(/\D/g,'');
-    if(!no){$(out).value='';return}
-    run('getInstName',{no:no},r=>{$(out).value=r.name||''});
+    if(!no){$(out).value='';if(outMeter)$(outMeter).value='';return}
+    run('getInstName',{no:no},r=>{$(out).value=r.name||'';if(outMeter)$(outMeter).value=r.meter||''});
   },300);
+}
+/* Dispute-এর ছবি: ক্যামেরা/গ্যালারি → ছোট JPEG (~≤200KB) */
+let PH={d:[],dp:[]};
+function addPhotos(key,input){
+  [...input.files].forEach(f=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas'),s=Math.min(1,1024/Math.max(img.width,img.height));
+      c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      PH[key].push({data:c.toDataURL('image/jpeg',0.6).split(',')[1]});
+      $(key==='d'?'d-photos':'dp-photos').textContent=PH[key].length+' টি ছবি যুক্ত (সর্বোচ্চ ৫টি, প্রতিটি ছোট সাইজে সেভ হবে)';
+      URL.revokeObjectURL(img.src);
+    };
+    img.src=URL.createObjectURL(f);
+  });
+  input.value='';
 }
 /* Admin: রিডারের হয়ে নতুন Dispute এন্ট্রি */
 let ADBM='';
@@ -721,8 +761,8 @@ function adminSaveDispute(){
   if(!val('dp-rd')){toast('রিডার সিলেক্ট করুন');return}
   if(!val('dp-type')){toast('Dispute Type সিলেক্ট করুন');return}
   if(!ADBM){toast('এই তারিখ বিলিং পিরিয়ডে পড়ে না, তাই Dispute করা যাবে না');return}
-  run('adminSubmitDispute',{mobile:val('dp-rd'),date:val('dp-date'),installationNo:val('dp-inst'),presentReading:val('dp-read'),remarks:val('dp-type')+(val('dp-rem')?' — '+val('dp-rem'):'')},r=>{
-    toast(r.msg);if(r.ok){['dp-inst','dp-read','dp-rem','dp-type','dp-name'].forEach(i=>$(i).value='');loadDisputes()}
+  run('adminSubmitDispute',{mobile:val('dp-rd'),date:val('dp-date'),installationNo:val('dp-inst'),presentReading:val('dp-read'),remarks:val('dp-type')+(val('dp-rem')?' — '+val('dp-rem'):''),photos:PH.dp},r=>{
+    toast(r.msg);if(r.ok){['dp-inst','dp-read','dp-rem','dp-type','dp-name','dp-meter'].forEach(i=>$(i).value='');PH.dp=[];$('dp-photos').textContent='';loadDisputes()}
   });
 }
 
