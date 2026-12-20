@@ -86,6 +86,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 </style>
 </head>
 <body>
+
 <!-- ===== Login ===== -->
 <div id="scr-login">
   <div class="sheet" style="padding-top:50px">
@@ -98,6 +99,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
     <p id="l-note" class="muted hidden" style="text-align:center;font-size:13px">First user will register as Admin</p>
   </div>
 </div>
+
 <!-- ===== Meter Reader ===== -->
 <div id="scr-home" class="hidden">
   <div class="hdr"><div class="hin"><img class="hl" src="logo.png" alt=""><div class="ht">Meter Reader<small id="h-name-r"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
@@ -139,7 +141,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
     <div id="r-disp" class="hidden">
       <div class="box">
         <h3>Bill Dispute</h3>
-        <select id="d-type"><option value="">Select Dispute Type</option></select>
+        <select id="d-type"><option value="">Select Dispute Type</option><option>Bill Delete</option><option>Bill Not Print</option></select>
         <label style="margin-top:12px">তারিখ</label>
         <input id="d-date" type="date" onchange="showBm()">
         <div id="d-bm" class="muted" style="margin-top:6px"></div>
@@ -163,6 +165,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
     </div>
   </div>
 </div>
+
 <!-- ===== Admin ===== -->
 <div id="scr-admin" class="hidden">
   <div class="hdr"><div class="hin wide"><img class="hl" src="logo.png" alt=""><div class="ht">Admin Dashboard<small id="h-name-a"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
@@ -177,6 +180,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
     <div data-t="settings" style="--c:#5b6b82" onclick="adminTab('settings')">Settings</div>
   </div>
   <div class="sheet">
+
     <div id="a-dash">
       <div class="box"><div class="row" style="align-items:end;flex-wrap:wrap">
         <div style="flex:1 1 160px"><label style="margin-top:0">Billing Month</label><input id="db-m" type="month" onchange="loadAdash()"></div>
@@ -185,6 +189,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       </div></div>
       <div id="db-card" class="dbc"></div>
     </div>
+
     <div id="a-daily" class="hidden">
       <div class="box">
         <h3>Daily Report (রিডারের নামে এন্ট্রি)</h3>
@@ -199,6 +204,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <div class="muted" style="margin-top:8px">এই এন্ট্রি নির্বাচিত রিডারের নামে সেভ হয় এবং রিডার নিজের অ্যাপেও দেখতে পায়।</div>
       </div>
     </div>
+
     <div id="a-home" class="hidden">
       <div class="box">
         <h3>Reader Wise Summary</h3>
@@ -208,6 +214,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <div id="h-out" class="rep" style="margin-top:12px"></div>
       </div>
     </div>
+
     <div id="a-users" class="hidden">
       <div class="box">
         <h3 id="u-title">নতুন ইউজার যোগ</h3>
@@ -227,6 +234,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       </div>
       <div class="box"><h3>ইউজার তালিকা</h3><div id="u-list" style="overflow-x:auto"></div></div>
     </div>
+
     <div id="a-target" class="hidden">
       <div class="box">
         <h3>Reader Wise Target</h3>
@@ -269,11 +277,12 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <button class="btn red" onclick="resetData()">Data Reset</button>
       </div>
     </div>
+
     <div id="a-dispute" class="hidden">
       <div class="box">
         <h3>নতুন Bill Dispute (রিডারের হয়ে এন্ট্রি)</h3>
         <label style="margin-top:0">রিডার</label><select id="dp-rd"></select>
-        <label>Dispute Type</label><select id="dp-type"><option value="">Select Dispute Type</option></select>
+        <label>Dispute Type</label><select id="dp-type"><option value="">Select Dispute Type</option><option>Bill Delete</option><option>Bill Not Print</option></select>
         <label>তারিখ</label><input id="dp-date" type="date" onchange="showAdBm()">
         <div id="dp-bm" class="muted" style="margin-top:6px"></div>
         <div class="row" style="margin-top:12px"><input id="dp-inst" inputmode="numeric" placeholder="Installation No (Numeric)" oninput="lookName('dp-inst','dp-name','dp-meter')"><input id="dp-read" inputmode="numeric" placeholder="Present Reading"></div>
@@ -288,7 +297,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       </div>
       <div id="dp-box" class="box hidden">
         <h3>Dispute এডিট — <span id="dpe-t"></span></h3>
-        <div class="row"><div><label style="margin-top:0">Date</label><input id="dpe-d" type="date"></div><div><label style="margin-top:0">Status</label><select id="dpe-s"></select></div></div>
+        <div class="row"><div><label style="margin-top:0">Date</label><input id="dpe-d" type="date"></div><div><label style="margin-top:0">Status</label><select id="dpe-s"><option>Request Progress</option><option>SM Pending</option><option>Solved</option><option>Pending</option></select></div></div>
         <div class="row"><div><label>Installation No</label><input id="dpe-i" inputmode="numeric"></div><div><label>Present Reading</label><input id="dpe-r" inputmode="numeric"></div></div>
         <label>সমস্যার বিবরণ</label><input id="dpe-m">
         <div class="row"><button class="btn green" onclick="saveDisp()">Update</button><button class="btn ghost" onclick="$('dp-box').classList.add('hidden')">Cancel</button></div>
@@ -296,12 +305,13 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       <div class="box">
         <h3>Bill Dispute Resolution</h3>
         <div class="row">
-          <select id="dp-filter" onchange="loadDisputes()"><option value="">সব Status</option></select>
+          <select id="dp-filter" onchange="loadDisputes()"><option value="">সব Status</option><option>Request Progress</option><option>SM Pending</option><option>Solved</option><option>Pending</option></select>
           <input id="dp-m" type="month" onchange="loadDisputes()">
         </div>
         <div id="dp-list" class="ctr" style="margin-top:12px;overflow-x:auto"></div>
       </div>
     </div>
+
     <div id="a-report" class="hidden">
       <div class="box">
         <h3>Report Generator</h3>
@@ -321,6 +331,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       <div id="p-dl" class="row hidden" style="margin-bottom:14px"><button class="btn green" style="margin-top:0" onclick="dlPdf()">⬇ Download PDF</button><button class="btn green" style="margin-top:0" onclick="dlXls()">⬇ Download Excel</button></div>
       <div id="p-out" class="box rep hidden"></div>
     </div>
+
     <div id="a-settings" class="hidden">
       <div class="box">
         <h3>Admin Email</h3>
@@ -338,25 +349,10 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         </div>
         <div id="rm-list" style="margin-top:10px"></div>
       </div>
-      <div class="box">
-        <h3>Bill Dispute অপশন</h3>
-        <label style="margin-top:0">Dispute Type</label>
-        <div class="row" style="align-items:center">
-          <input id="dt-new" placeholder="নতুন Dispute Type" style="flex:3">
-          <button class="btn" style="flex:1;margin-top:0;padding:12px" onclick="addDOpt('types','dt-new')">Add</button>
-        </div>
-        <div id="dt-list" style="margin-top:8px"></div>
-        <label>Dispute Status</label>
-        <div class="row" style="align-items:center">
-          <input id="ds-new" placeholder="নতুন Status" style="flex:3">
-          <button class="btn" style="flex:1;margin-top:0;padding:12px" onclick="addDOpt('statuses','ds-new')">Add</button>
-        </div>
-        <div id="ds-list" style="margin-top:8px"></div>
-        <div class="muted" style="margin-top:8px">তালিকার <b>প্রথম Status</b> নতুন Dispute-এর শুরুর Status হবে। কোনো Status মুছলেও পুরোনো Dispute-এ সেটি থাকবে।</div>
-      </div>
     </div>
   </div>
 </div>
+
 <div id="pdf-m" class="modal hidden"><div class="mbox">
   <h3>PDF সেটিংস</h3>
   <label style="margin-top:0">Page Size</label><select id="pd-size"><option>A4</option><option>A3</option><option>Letter</option><option>Legal</option></select>
@@ -377,9 +373,10 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 </div></div>
 <div id="shot" class="ctr"></div>
 <div id="msg"></div>
+
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbyKw54TmCFNcdj8fL-H4fen_vyx4vdCp2yHmlqyp18YRta3GFUzzw5GHFtGn-B_7j5m/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbyekoJ3YvCXBwEJDsCKd3K02m3mqb_IdPmGsxKaUmHP60_ElGPgKFp73gD8hzivib8L/exec'; // Apps Script Web App এর /exec লিংক
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -390,9 +387,8 @@ const show=id=>['scr-login','scr-home','scr-admin'].forEach(s=>$(s).classList.to
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const stat=(w,done,l)=>'<div>কাজ ('+l+')<b>'+w+'</b></div><div>সম্পন্ন ('+Math.round(done/w*100)+'%)<b>'+done+'</b></div><div>বাকি<b>'+Math.max(0,w-done)+'</b></div>';
 const SC={'Solved':'#d9f2e3','SM Pending':'#fff0c7','Request Progress':'#d6e3f5','Pending':'#e5e7eb'};
-const PAL=['#e0d4f7','#ffe0cc','#d4f1f4','#fde2f0','#f3f0c8','#dcecc8'];
-const stBg=s=>SC[s]||PAL[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
-const badge=s=>'<span class="st" style="background:'+stBg(s)+'">'+esc(s)+'</span>';
+const badge=s=>'<span class="st" style="background:'+(SC[s]||'#e5e7eb')+'">'+esc(s)+'</span>';
+
 const tc=(t,b)=>!t?'—':(b&&t!==b?'<span style="color:var(--'+(t<b?'green':'red')+');font-weight:700">'+t+'</span> <span class="muted">('+b+')</span>':t);
 function run(fn,arg,cb){
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,arg:arg,auth:auth})})
@@ -403,6 +399,7 @@ function setTab(scr,pre,list,t){
   document.querySelectorAll('#'+scr+' .tabs div').forEach(d=>d.classList.toggle('on',d.dataset.t===t));
   list.forEach(x=>$(pre+x).classList.toggle('hidden',x!==t));
 }
+
 /* ---------- Login / Session (লগআউট শুধু বাটন চাপলে) ---------- */
 function loadInfo(){run('appInfo',{},i=>{$('l-first').classList.toggle('hidden',!i.firstRun);$('l-note').classList.toggle('hidden',!i.firstRun)})}
 function doLogin(){
@@ -433,27 +430,11 @@ function logout(){
   user=null;auth=null;try{localStorage.removeItem('mbm')}catch(e){}
   show('scr-login');loadInfo();
 }
+
 /* ---------- Reader ---------- */
-/* Dispute Type / Status (Settings থেকে) */
-var DO={types:[],statuses:[]};
-function fillSel(id,list,first){
-  const s=$(id),v=s.value;
-  s.innerHTML=(first!==undefined?'<option value="">'+first+'</option>':'')+list.map(x=>'<option>'+esc(x)+'</option>').join('');
-  if(v&&list.indexOf(v)>-1)s.value=v;
-}
-function loadDOpts(cb){
-  run('getDisputeOpts',{},o=>{
-    DO=o;
-    fillSel('d-type',o.types,'Select Dispute Type');
-    fillSel('dp-type',o.types,'Select Dispute Type');
-    fillSel('dp-filter',o.statuses,'সব Status');
-    fillSel('dpe-s',o.statuses);
-    if(cb)cb();
-  });
-}
 function rTab(t){
   setTab('scr-home','r-',['daily','dash','disp'],t);
-  if(t==='daily')loadHome(false);if(t==='dash')loadDash();if(t==='disp'){if(!val('d-date'))$('d-date').value=today();loadDOpts();showBm();loadMyDisp();}
+  if(t==='daily')loadHome(false);if(t==='dash')loadDash();if(t==='disp'){if(!val('d-date'))$('d-date').value=today();showBm();loadMyDisp();}
 }
 const TG={r:0,ad:0},BASE={r:0,ad:0},ip=p=>typeof p==='string'?p:'r';
 function loadHome(p){
@@ -536,10 +517,11 @@ function loadMyDisp(){
       l.map((d,i)=>'<tr><td>'+d.date+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td>'+(d.photo?'<button class="link" onclick="viewImg(myDisp['+i+'].photo)">🖼 View Image</button>':'—')+'</td><td>'+badge(d.status)+'</td></tr>').join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
 }
+
 /* ---------- Admin ---------- */
 function adminTab(t){
   setTab('scr-admin','a-',['dash','home','daily','users','target','dispute','report','settings'],t);
-  if(t==='dash')loadAdash();if(t==='daily'&&val('ad-rd'))loadHome('ad');if(t==='home')loadSummary();if(t==='users')loadUsers();if(t==='target')loadTarget();if(t==='dispute'){if(!val('dp-date'))$('dp-date').value=today();showAdBm();loadDOpts(loadDisputes);}if(t==='settings')loadSettings();
+  if(t==='dash')loadAdash();if(t==='daily'&&val('ad-rd'))loadHome('ad');if(t==='home')loadSummary();if(t==='users')loadUsers();if(t==='target')loadTarget();if(t==='dispute'){if(!val('dp-date'))$('dp-date').value=today();showAdBm();loadDisputes();}if(t==='settings')loadSettings();
 }
 const MXC=[['#1d4ed8','#eef4ff'],['#7b3fc4','#f4eeff'],['#0e8f7a','#e9fbf7'],['#d3203a','#fff0f2'],['#c45a00','#fff4e8']];
 function matrixHtml(t){
@@ -574,11 +556,11 @@ function loadAdash(){
   run('adminDashboard',{month:m},r=>{
     const c=(k,l,v)=>'<div class="kc '+k+'"><span>'+l+'</span><b>'+v+'</b></div>',d=r.disputes;
     const col=p=>p>=100?'#1f9d57':p<50?'#d93a49':'#e07b00';
-    const chip=(l,n,bg,fg)=>n?'<span class="st" style="background:'+bg+';color:'+fg+';margin:3px 6px 0 0">'+esc(l)+': '+n+'</span>':'';
+    const chip=(l,n,bg,fg)=>n?'<span class="st" style="background:'+bg+';color:'+fg+';margin:3px 6px 0 0">'+l+': '+n+'</span>':'';
     $('db-card').innerHTML='<div class="dbh"><div style="font-size:12px;opacity:.85">'+OFFICE+'</div><div style="font-size:20px;font-weight:700">Dashboard — '+fmtM(r.bm)+'</div>'+(r.period?'<div style="font-size:12px;opacity:.85">পিরিয়ড: '+r.period.from+' → '+r.period.to+'</div>':'')+'</div>'+
       '<div class="kg">'+c('k1','মোট কাজ',r.work)+c('k2','মোট বিল হয়েছে',r.done)+c('k3','কাজ হয়েছে',r.pct+'%')+c('k4','Pending',r.pending)+c('k6','মোট ইউনিট',r.unit)+c('k5','বিল Dispute',d.total)+'</div>'+
       '<div style="padding:0 14px 6px"><div class="pb"><i style="width:'+Math.min(100,r.pct)+'%;background:'+col(r.pct)+'"></i></div></div>'+
-      '<div style="padding:6px 14px 10px">'+d.list.map(x=>chip(x.status,x.n,stBg(x.status),'#12264a')).join('')+'</div>'+
+      '<div style="padding:6px 14px 10px">'+chip('Request Progress',d['Request Progress'],'#d6e3f5','#12264a')+chip('SM Pending',d['SM Pending'],'#fff0c7','#8a6100')+chip('Solved',d['Solved'],'#d9f2e3','#146c3b')+chip('অন্যান্য',d.other,'#e5e7eb','#374151')+'</div>'+
       (r.readers.length?'<div style="padding:4px 14px 16px"><div style="font-weight:700;margin-bottom:6px">রিডার অনুযায়ী</div>'+r.readers.map(q=>{const p=q.work>0?Math.round(q.done/q.work*100):0;return '<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+esc(q.name)+'</span><b style="color:'+col(p)+'">'+q.done+' / '+q.work+' ('+p+'%)</b></div><div class="pb" style="height:10px"><i style="width:'+Math.min(100,p)+'%;background:'+col(p)+'"></i></div></div>'}).join('')+'</div>':'<div style="padding:4px 14px 16px" class="muted">এই মাসের কোনো Target/এন্ট্রি নেই</div>');
   });
 }
@@ -587,6 +569,7 @@ function loadSummary(){
   if(f&&t&&f>t){toast('From তারিখ To-এর আগে হতে হবে');return}
   run('adminSummary',{from:f,to:t,month:val('h-bm')},m=>{$('h-out').innerHTML=renderModel(m)});
 }
+
 /* Users */
 function loadUsers(){
   run('adminListUsers',{},list=>{
@@ -621,6 +604,7 @@ function delUser(){
   if(!confirm(val('u-name')+' ('+val('u-mob')+') কে ডিলিট করবেন?'))return;
   run('adminDeleteUser',{mobile:val('u-mob')},r=>{toast(r.msg);if(r.ok){resetUserForm();loadUsers()}});
 }
+
 /* Target */
 function tcalc(i){
   const w=Number(val('tw'+i))||0,d=Number(val('td'+i))||Number(val('tg-days'))||26;
@@ -735,22 +719,21 @@ function resetData(){
   if(!confirm('অ্যাপের সব Target ও Daily এন্ট্রি রিসেট করবেন?\n(Google Sheet ও Report ট্যাবের ডেটা থাকবে)'))return;
   run('adminResetData',{},r=>{toast(r.msg);loadTarget()});
 }
+
 /* Dispute */
 var dpList=[],dpCur=null;
 function loadDisputes(){
   run('adminListDisputes',{status:val('dp-filter'),month:val('dp-m')},list=>{
-    dpList=list;const ST=DO.statuses;
+    dpList=list;const ST=['Request Progress','SM Pending','Solved'];
     $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Name</th><th>Meter</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th><th></th></tr>'+list.map((d,i)=>{
       const o=ST.indexOf(d.status)<0?[d.status].concat(ST):ST;
       const ph=d.photo?'<br><button class="link" onclick="viewImg(dpList['+i+'].photo)">🖼 View Image</button>':'';
-      return '<tr><td>'+d.date+'</td><td>'+esc(d.uname||d.mobile)+'</td><td>'+esc(d.name||'')+'</td><td>'+esc(d.meter||'')+'</td><td>'+esc(d.inst)+' '+ph+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></td><td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td></tr>';
+      return '<tr><td>'+d.date+'</td><td>'+esc(d.uname||d.mobile)+'</td><td>'+esc(d.name||'')+'</td><td>'+esc(d.meter||'')+'</td><td>'+esc(d.inst)+' '+ph+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td><td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td></tr>';
     }).join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
 }
 function editDisp(i){
   const d=dpList[i];dpCur=d;$('dpe-t').textContent=d.name+' · '+d.date;
-  const so=DO.statuses.indexOf(d.status)<0?[d.status].concat(DO.statuses):DO.statuses;
-  $('dpe-s').innerHTML=so.map(x=>'<option>'+esc(x)+'</option>').join('');
   $('dpe-d').value=d.date;$('dpe-s').value=d.status;$('dpe-i').value=d.inst;$('dpe-r').value=d.reading;$('dpe-m').value=d.remarks;
   $('dp-box').classList.remove('hidden');$('dp-box').scrollIntoView({behavior:'smooth'});
 }
@@ -817,6 +800,7 @@ function adminSaveDispute(){
     toast(r.msg);if(r.ok){['dp-inst','dp-read','dp-rem','dp-type','dp-name','dp-meter'].forEach(i=>$(i).value='');PH.dp=[];$('dp-photos').textContent='';loadDisputes()}
   });
 }
+
 /* Report: আগে View, তারপর Download */
 function genReport(){
   const kind=document.querySelector('input[name=pk]:checked').value,f=val('p-from'),t=val('p-to');
@@ -886,11 +870,11 @@ async function dlXls(){
   const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   const a=document.createElement('a');a.href=url;a.download=baseName()+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
+
 /* Settings */
 function loadSettings(){
   run('adminGetEmail',{},r=>{$('em-val').value=r.email;$('em-on').checked=r.mailOn});
   run('adminGetRemarks',{},l=>{remarkList=l;drawRemarks()});
-  run('getDisputeOpts',{},o=>{DO=o;drawDOpts()});
 }
 function saveEmail(){run('adminSaveEmail',{email:val('em-val'),mailOn:$('em-on').checked},r=>{toast(r.msg);if(r.ok)$('em-val').value=r.email})}
 function drawRemarks(){
@@ -899,29 +883,7 @@ function drawRemarks(){
 function saveRemarks(){run('adminSaveRemarks',{list:remarkList},r=>{remarkList=r.list;drawRemarks();toast(r.msg)})}
 function addRemark(){const t=val('rm-new').replace(/,/g,' ').trim();if(!t)return;if(remarkList.indexOf(t)<0)remarkList.push(t);$('rm-new').value='';saveRemarks()}
 function delRemark(i){remarkList.splice(i,1);saveRemarks()}
-/* Dispute Type / Status অপশন (Settings) */
-function drawDOpts(){
-  [['types','dt-list'],['statuses','ds-list']].forEach(a=>{
-    const k=a[0];
-    $(a[1]).innerHTML=DO[k].length?DO[k].map((r,i)=>'<span class="chip">'+esc(r)+'<button onclick="delDOpt(\''+k+'\','+i+')" aria-label="মুছুন">×</button></span>').join(''):'<span class="muted">কিছু নেই</span>';
-  });
-}
-function saveDOpts(){
-  run('adminSaveDisputeOpts',{types:DO.types,statuses:DO.statuses},r=>{
-    toast(r.msg);
-    if(r.ok){DO.types=r.types;DO.statuses=r.statuses}else loadSettings();
-    drawDOpts();
-  });
-}
-function addDOpt(k,inp){
-  const t=val(inp).replace(/,/g,' ').trim();if(!t)return;
-  if(DO[k].indexOf(t)<0)DO[k].push(t);
-  $(inp).value='';saveDOpts();
-}
-function delDOpt(k,i){
-  if(DO[k].length<=1){toast('কমপক্ষে একটি থাকতে হবে');return}
-  DO[k].splice(i,1);saveDOpts();
-}
+
 autoLogin();
 </script>
 </body>
