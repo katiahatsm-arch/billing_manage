@@ -75,13 +75,15 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 .pb{height:14px;border-radius:10px;background:#e3e9f3;overflow:hidden}.pb i{display:block;height:100%}
 .mx{padding-right:80px}
 .mxt{border-collapse:collapse;font-size:13px;background:#fff;color:#000}
-.mxt th,.mxt td{border:1px solid #222;padding:6px 8px;text-align:center;white-space:nowrap}
+.mxt th,.mxt td{border:1px solid #222;padding:6px 8px;text-align:center;white-space:normal;word-break:break-word}
 .mxt .mh1{background:#1f3a8a;color:#fff;min-width:150px}
-.mxt .mh2{background:#34404f;color:#fff}
+.mxt .mh2{background:#34404f;color:#fff;max-width:96px}
 .mxt .dth{background:linear-gradient(#ffe699,#f8cbad);height:104px;min-width:34px;padding:0;position:relative;vertical-align:bottom}
-.mxt .dth div{position:absolute;left:10px;bottom:8px;transform-origin:left bottom;transform:rotate(-45deg);font-weight:700;font-size:12px;color:#000}
+.mxt .dth div{white-space:nowrap;position:absolute;left:10px;bottom:8px;transform-origin:left bottom;transform:rotate(-45deg);font-weight:700;font-size:12px;color:#000}
 .mxt .mname{text-align:left;font-weight:700}
 .mxt .mtot{background:#ffd966;font-weight:700}
+.rem-btn{display:none}
+@media(max-width:700px){.rem-full{display:none}.rem-btn{display:inline}}
 .hidden{display:none}
 </style>
 </head>
@@ -349,6 +351,16 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         </div>
         <div id="rm-list" style="margin-top:10px"></div>
       </div>
+      <div class="box">
+        <h3>Bill Dispute — Type ও Status</h3>
+        <div class="muted">Type: সব রিডার ও Admin Dispute ফর্মে ড্রপডাউনে এগুলোই দেখবে। Status: Admin Dispute তালিকা থেকে বদলাবে; তালিকার প্রথম Status নতুন Dispute-এ নিজে বসে।</div>
+        <label>Dispute Type</label>
+        <div class="row" style="align-items:center"><input id="dt-new" placeholder="নতুন Type লিখুন" style="flex:3"><button class="btn" style="flex:1;margin-top:0;padding:12px" onclick="addOpt('dt')">Add</button></div>
+        <div id="dt-list" style="margin-top:8px"></div>
+        <label>Dispute Status</label>
+        <div class="row" style="align-items:center"><input id="ds-new" placeholder="নতুন Status লিখুন" style="flex:3"><button class="btn" style="flex:1;margin-top:0;padding:12px" onclick="addOpt('ds')">Add</button></div>
+        <div id="ds-list" style="margin-top:8px"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -365,6 +377,11 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
   <div class="row"><button class="btn green" onclick="shareShot()">Share</button><button class="btn" onclick="downloadShot()">Download</button></div>
   <button class="btn ghost" onclick="$('sh-m').classList.add('hidden')">Close</button>
 </div></div>
+<div id="tx-m" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')"><div class="mbox">
+  <h3>সমস্যা / Remarks</h3>
+  <div id="tx-v" style="white-space:pre-wrap;word-break:break-word;font-size:15px"></div>
+  <button class="btn ghost" onclick="$('tx-m').classList.add('hidden')">Close</button>
+</div></div>
 <div id="img-m" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')"><div class="mbox">
   <h3>রিডিং-এর ছবি</h3>
   <img id="img-v" alt="" style="width:100%;min-height:80px;border:1px solid #cfdcee;border-radius:8px">
@@ -376,7 +393,8 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbyekoJ3YvCXBwEJDsCKd3K02m3mqb_IdPmGsxKaUmHP60_ElGPgKFp73gD8hzivib8L/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbzCjKegqp1CbwMcr8jI-v3J-5Wc-2w7hfBAfBv_MBLRwH__OKFnD7ZHYw77BzxOb_Rk/exec'; // Apps Script Web App এর /exec লিংক
+var DOPT={types:['Bill Delete','Bill Not Print'],statuses:['Request Progress','SM Pending','Solved']};
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -386,8 +404,21 @@ const toast=t=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTi
 const show=id=>['scr-login','scr-home','scr-admin'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const stat=(w,done,l)=>'<div>কাজ ('+l+')<b>'+w+'</b></div><div>সম্পন্ন ('+Math.round(done/w*100)+'%)<b>'+done+'</b></div><div>বাকি<b>'+Math.max(0,w-done)+'</b></div>';
-const SC={'Solved':'#d9f2e3','SM Pending':'#fff0c7','Request Progress':'#d6e3f5','Pending':'#e5e7eb'};
-const badge=s=>'<span class="st" style="background:'+(SC[s]||'#e5e7eb')+'">'+esc(s)+'</span>';
+const SC={'Solved':'#d9f2e3','SM Pending':'#fff0c7','Request Progress':'#d6e3f5','Pending':'#e5e7eb'},SF={'Solved':'#146c3b','SM Pending':'#8a6100'};
+const PALS=['#e5d9f7','#d3f1f5','#ffe0cc','#e3f2c9','#fbd5e5'];
+const sbg=s=>SC[s]||PALS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%PALS.length];
+const badge=s=>'<span class="st" style="background:'+sbg(s)+'">'+esc(s)+'</span>';
+function fillDisOpts(){
+  const to='<option value="">Select Dispute Type</option>'+DOPT.types.map(t=>'<option>'+esc(t)+'</option>').join('');
+  ['d-type','dp-type'].forEach(id=>{const p=val(id);$(id).innerHTML=to;if(p)$(id).value=p});
+  const so=DOPT.statuses.map(s=>'<option>'+esc(s)+'</option>').join('');
+  const pf=val('dp-filter'),pe=val('dpe-s');
+  $('dp-filter').innerHTML='<option value="">সব Status</option>'+so;$('dp-filter').value=pf;
+  $('dpe-s').innerHTML=so;if(pe)$('dpe-s').value=pe;
+}
+function loadDisOpts(cb){run('getDisputeOpts',{},o=>{DOPT=o;fillDisOpts();if(cb)cb()})}
+const remCell=(arr,i,t)=>t?'<span class="rem-full">'+esc(t)+'</span><button class="link rem-btn" onclick="viewTxt('+arr+'['+i+'].remarks)">🔍 View</button>':'—';
+function viewTxt(t){$('tx-v').textContent=t||'';$('tx-m').classList.remove('hidden')}
 
 const tc=(t,b)=>!t?'—':(b&&t!==b?'<span style="color:var(--'+(t<b?'green':'red')+');font-weight:700">'+t+'</span> <span class="muted">('+b+')</span>':t);
 function run(fn,arg,cb){
@@ -413,7 +444,7 @@ function autoLogin(){
   run('apiLogin',{mobile:a.mobile,password:a.password,name:''},r=>{if(r.ok)enter(r,a.mobile,a.password);else{try{localStorage.removeItem('mbm')}catch(e){}loadInfo()}});
 }
 function enter(r,mob,pass){
-  user=r.user;auth={mobile:mob,password:pass};
+  user=r.user;auth={mobile:mob,password:pass};loadDisOpts();
   try{localStorage.setItem('mbm',JSON.stringify(auth))}catch(e){}
   const d=today();
   if(user.role==='admin'){
@@ -514,7 +545,7 @@ function loadMyDisp(){
   run('getMyDisputes',{month:val('rm-m')},l=>{
     myDisp=l;
     $('rmy-list').innerHTML=l.length?'<table><tr><th>Date</th><th>Installation</th><th>Reading</th><th>সমস্যা</th><th>ছবি</th><th>Status</th></tr>'+
-      l.map((d,i)=>'<tr><td>'+d.date+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td>'+(d.photo?'<button class="link" onclick="viewImg(myDisp['+i+'].photo)">🖼 View Image</button>':'—')+'</td><td>'+badge(d.status)+'</td></tr>').join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
+      l.map((d,i)=>'<tr><td>'+d.date+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+remCell('myDisp',i,d.remarks)+'</td><td>'+(d.photo?'<button class="link" onclick="viewImg(myDisp['+i+'].photo)">🖼 View Image</button>':'—')+'</td><td>'+badge(d.status)+'</td></tr>').join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
 }
 
@@ -525,7 +556,7 @@ function adminTab(t){
 }
 const MXC=[['#1d4ed8','#eef4ff'],['#7b3fc4','#f4eeff'],['#0e8f7a','#e9fbf7'],['#d3203a','#fff0f2'],['#c45a00','#fff4e8']];
 function matrixHtml(t){
-  const fx=t.fixed,last=t.rows.length-1;
+  const fx=t.fixed,last=t.rows.length-1,pi=t.head.indexOf('Pending');
   let h='<div class="mx" style="overflow-x:auto;margin-top:8px;padding-top:6px"><table class="mxt"><tr>'+
     t.head.map((c,i)=>i===0?'<th class="mh1">'+esc(c)+'</th>':i<fx?'<th class="mh2">'+esc(c)+'</th>':'<th class="dth"><div>'+esc(c)+'</div></th>').join('')+'</tr>';
   t.rows.forEach((r,ri)=>{
@@ -533,7 +564,7 @@ function matrixHtml(t){
     h+='<tr>'+r.map((v,i)=>{
       if(tot)return '<td class="mtot">'+esc(v)+'</td>';
       if(i===0)return '<td class="mname" style="color:'+col[0]+';background:'+col[1]+'">'+esc(v)+'</td>';
-      if(i===3)return '<td style="font-weight:700;color:'+(Number(v)>0?'#a31f2d':'#146c3b')+'">'+esc(v)+'</td>';
+      if(i===pi)return '<td style="font-weight:700;color:'+(Number(v)>0?'#a31f2d':'#146c3b')+'">'+esc(v)+'</td>';
       return '<td>'+esc(v)+'</td>';
     }).join('')+'</tr>';
   });
@@ -560,7 +591,7 @@ function loadAdash(){
     $('db-card').innerHTML='<div class="dbh"><div style="font-size:12px;opacity:.85">'+OFFICE+'</div><div style="font-size:20px;font-weight:700">Dashboard — '+fmtM(r.bm)+'</div>'+(r.period?'<div style="font-size:12px;opacity:.85">পিরিয়ড: '+r.period.from+' → '+r.period.to+'</div>':'')+'</div>'+
       '<div class="kg">'+c('k1','মোট কাজ',r.work)+c('k2','মোট বিল হয়েছে',r.done)+c('k3','কাজ হয়েছে',r.pct+'%')+c('k4','Pending',r.pending)+c('k6','মোট ইউনিট',r.unit)+c('k5','বিল Dispute',d.total)+'</div>'+
       '<div style="padding:0 14px 6px"><div class="pb"><i style="width:'+Math.min(100,r.pct)+'%;background:'+col(r.pct)+'"></i></div></div>'+
-      '<div style="padding:6px 14px 10px">'+chip('Request Progress',d['Request Progress'],'#d6e3f5','#12264a')+chip('SM Pending',d['SM Pending'],'#fff0c7','#8a6100')+chip('Solved',d['Solved'],'#d9f2e3','#146c3b')+chip('অন্যান্য',d.other,'#e5e7eb','#374151')+'</div>'+
+      '<div style="padding:6px 14px 10px">'+d.order.map(s=>chip(s,d.by[s],sbg(s),SF[s]||'#12264a')).join('')+chip('অন্যান্য',d.other,'#e5e7eb','#374151')+'</div>'+
       (r.readers.length?'<div style="padding:4px 14px 16px"><div style="font-weight:700;margin-bottom:6px">রিডার অনুযায়ী</div>'+r.readers.map(q=>{const p=q.work>0?Math.round(q.done/q.work*100):0;return '<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+esc(q.name)+'</span><b style="color:'+col(p)+'">'+q.done+' / '+q.work+' ('+p+'%)</b></div><div class="pb" style="height:10px"><i style="width:'+Math.min(100,p)+'%;background:'+col(p)+'"></i></div></div>'}).join('')+'</div>':'<div style="padding:4px 14px 16px" class="muted">এই মাসের কোনো Target/এন্ট্রি নেই</div>');
   });
 }
@@ -724,17 +755,17 @@ function resetData(){
 var dpList=[],dpCur=null;
 function loadDisputes(){
   run('adminListDisputes',{status:val('dp-filter'),month:val('dp-m')},list=>{
-    dpList=list;const ST=['Request Progress','SM Pending','Solved'];
+    dpList=list;const ST=DOPT.statuses;
     $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Name</th><th>Meter</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th><th></th></tr>'+list.map((d,i)=>{
       const o=ST.indexOf(d.status)<0?[d.status].concat(ST):ST;
       const ph=d.photo?'<br><button class="link" onclick="viewImg(dpList['+i+'].photo)">🖼 View Image</button>':'';
-      return '<tr><td>'+d.date+'</td><td>'+esc(d.uname||d.mobile)+'</td><td>'+esc(d.name||'')+'</td><td>'+esc(d.meter||'')+'</td><td>'+esc(d.inst)+' '+ph+'</td><td>'+esc(d.reading)+'</td><td>'+esc(d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td><td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td></tr>';
+      return '<tr><td>'+d.date+'</td><td>'+esc(d.uname||d.mobile)+'</td><td>'+esc(d.name||'')+'</td><td>'+esc(d.meter||'')+'</td><td>'+esc(d.inst)+' '+ph+'</td><td>'+esc(d.reading)+'</td><td>'+remCell('dpList',i,d.remarks)+'</td><td><select style="padding:6px;font-size:13px" onchange="resolve('+d.row+',this.value)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td><td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td></tr>';
     }).join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
 }
 function editDisp(i){
   const d=dpList[i];dpCur=d;$('dpe-t').textContent=d.name+' · '+d.date;
-  $('dpe-d').value=d.date;$('dpe-s').value=d.status;$('dpe-i').value=d.inst;$('dpe-r').value=d.reading;$('dpe-m').value=d.remarks;
+  $('dpe-d').value=d.date;if(![...$('dpe-s').options].some(o=>o.value===d.status)){const o=document.createElement('option');o.textContent=d.status;$('dpe-s').appendChild(o)}$('dpe-s').value=d.status;$('dpe-i').value=d.inst;$('dpe-r').value=d.reading;$('dpe-m').value=d.remarks;
   $('dp-box').classList.remove('hidden');$('dp-box').scrollIntoView({behavior:'smooth'});
 }
 function saveDisp(){
@@ -823,19 +854,22 @@ function xlsMatrix(ws,t,fill,border){
   hr.eachCell((c,i)=>{
     c.border=border;
     if(i===1){c.fill=fill('1F3A8A');c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true}}
-    else if(i<=fx){c.fill=fill('34404F');c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={horizontal:'center',vertical:'middle'}}
+    else if(i<=fx){c.fill=fill('34404F');c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true}}
     else{c.fill=fill('F8CBAD');c.font={bold:true,color:{argb:'FF000000'}};c.alignment={horizontal:'center',vertical:'bottom',textRotation:45}}
   });
   t.rows.forEach((row,ri)=>{
     const rw=ws.addRow(row),tot=ri===last,col=MXC[ri%5];
     row.forEach((v,i)=>{
-      const c=rw.getCell(i+1);c.border=border;c.alignment={horizontal:i===0&&!tot?'left':'center',vertical:'middle'};
+      const c=rw.getCell(i+1);c.border=border;c.alignment={horizontal:i===0&&!tot?'left':'center',vertical:'middle',wrapText:true};
       if(tot){c.fill=fill('FFD966');c.font={bold:true}}
       else if(i===0){c.fill=fill(col[1].slice(1).toUpperCase());c.font={bold:true,color:{argb:'FF'+col[0].slice(1).toUpperCase()}}}
-      else if(i===3)c.font={bold:true,color:{argb:'FF'+(Number(v)>0?'A31F2D':'146C3B')}};
+      else if(t.head[i]==='Pending')c.font={bold:true,color:{argb:'FF'+(Number(v)>0?'A31F2D':'146C3B')}};
     });
   });
-  t.head.forEach((h,i)=>{ws.getColumn(i+1).width=i===0?26:i<fx?13:6.5});
+  t.head.forEach((h,i)=>{ // Autofit: কলামের লেখার দৈর্ঘ্য অনুযায়ী, লম্বা হলে wrap
+    const w=i>=fx?7:Math.max(String(h).length*0.8,...t.rows.map(r=>String(r[i]==null?'':r[i]).length))+3;
+    ws.getColumn(i+1).width=Math.min(Math.max(w,i>=fx?7:10),32);
+  });
 }
 async function dlXls(){
   if(!lastModel)return;if(!window.ExcelJS){toast('Excel লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন');return}
@@ -875,8 +909,28 @@ async function dlXls(){
 function loadSettings(){
   run('adminGetEmail',{},r=>{$('em-val').value=r.email;$('em-on').checked=r.mailOn});
   run('adminGetRemarks',{},l=>{remarkList=l;drawRemarks()});
+  loadDisOpts(drawOpts);
 }
 function saveEmail(){run('adminSaveEmail',{email:val('em-val'),mailOn:$('em-on').checked},r=>{toast(r.msg);if(r.ok)$('em-val').value=r.email})}
+function drawOpts(){
+  [['dt',DOPT.types,'Type'],['ds',DOPT.statuses,'Status']].forEach(([k,l,n])=>{
+    $(k+'-list').innerHTML=l.length?l.map((r,i)=>'<span class="chip">'+esc(r)+(k==='ds'&&i===0?' <span class="muted">(ডিফল্ট)</span>':'')+'<button onclick="delOpt(\''+k+'\','+i+')" aria-label="মুছুন">×</button></span>').join(''):'<span class="muted">কোনো '+n+' নেই</span>';
+  });
+}
+function saveOpts(){
+  run('adminSaveDisputeOpts',{types:DOPT.types,statuses:DOPT.statuses},r=>{
+    toast(r.msg);if(r.ok){DOPT={types:r.types,statuses:r.statuses};drawOpts();fillDisOpts()}else loadDisOpts(drawOpts);
+  });
+}
+function addOpt(k){
+  const id=k+'-new',t=val(id).replace(/,/g,' ').trim();if(!t)return;
+  const l=k==='dt'?DOPT.types:DOPT.statuses;if(l.indexOf(t)<0)l.push(t);$(id).value='';saveOpts();
+}
+function delOpt(k,i){
+  const l=k==='dt'?DOPT.types:DOPT.statuses;
+  if(l.length<2){toast('কমপক্ষে একটি থাকতে হবে');return}
+  l.splice(i,1);saveOpts();
+}
 function drawRemarks(){
   $('rm-list').innerHTML=remarkList.length?remarkList.map((r,i)=>'<span class="chip">'+esc(r)+'<button onclick="delRemark('+i+')" aria-label="মুছুন">×</button></span>').join(''):'<span class="muted">কোনো Remark নেই</span>';
 }
