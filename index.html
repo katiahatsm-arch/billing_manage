@@ -84,11 +84,15 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 .mxt .mtot{background:#ffd966;font-weight:700}
 .rem-btn{display:none}
 @media(max-width:700px){.rem-full{display:none}.rem-btn{display:inline}}
+.rdt{border-collapse:collapse;font-size:13px;width:100%;min-width:780px;background:#fff}
+.rdt th{color:#fff;padding:10px 6px;text-align:center;border:1px solid #fff;font-weight:700}
+.rdt td{padding:8px 6px;text-align:center;border:1px solid #cfdcee;font-weight:600}
+.rdt td.nm{text-align:left;font-weight:700}
+.rdt tr.tt td{background:#d6e3f5;color:#12264a;font-weight:700;border-top:2px solid #12264a;padding:10px 6px}
 .hidden{display:none}
 </style>
 </head>
 <body>
-
 <!-- ===== Login ===== -->
 <div id="scr-login">
   <div class="sheet" style="padding-top:50px">
@@ -101,7 +105,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
     <p id="l-note" class="muted hidden" style="text-align:center;font-size:13px">First user will register as Admin</p>
   </div>
 </div>
-
 <!-- ===== Meter Reader ===== -->
 <div id="scr-home" class="hidden">
   <div class="hdr"><div class="hin"><img class="hl" src="logo.png" alt=""><div class="ht">Meter Reader<small id="h-name-r"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
@@ -167,7 +170,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
     </div>
   </div>
 </div>
-
 <!-- ===== Admin ===== -->
 <div id="scr-admin" class="hidden">
   <div class="hdr"><div class="hin wide"><img class="hl" src="logo.png" alt=""><div class="ht">Admin Dashboard<small id="h-name-a"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
@@ -182,7 +184,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
     <div data-t="settings" style="--c:#5b6b82" onclick="adminTab('settings')">Settings</div>
   </div>
   <div class="sheet">
-
     <div id="a-dash">
       <div class="box"><div class="row" style="align-items:end;flex-wrap:wrap">
         <div style="flex:1 1 160px"><label style="margin-top:0">Billing Month</label><input id="db-m" type="month" onchange="loadAdash()"></div>
@@ -191,7 +192,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       </div></div>
       <div id="db-card" class="dbc"></div>
     </div>
-
     <div id="a-daily" class="hidden">
       <div class="box">
         <h3>Daily Report (রিডারের নামে এন্ট্রি)</h3>
@@ -206,7 +206,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <div class="muted" style="margin-top:8px">এই এন্ট্রি নির্বাচিত রিডারের নামে সেভ হয় এবং রিডার নিজের অ্যাপেও দেখতে পায়।</div>
       </div>
     </div>
-
     <div id="a-home" class="hidden">
       <div class="box">
         <h3>Reader Wise Summary</h3>
@@ -216,7 +215,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <div id="h-out" class="rep" style="margin-top:12px"></div>
       </div>
     </div>
-
     <div id="a-users" class="hidden">
       <div class="box">
         <h3 id="u-title">নতুন ইউজার যোগ</h3>
@@ -236,7 +234,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       </div>
       <div class="box"><h3>ইউজার তালিকা</h3><div id="u-list" style="overflow-x:auto"></div></div>
     </div>
-
     <div id="a-target" class="hidden">
       <div class="box">
         <h3>Reader Wise Target</h3>
@@ -279,7 +276,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <button class="btn red" onclick="resetData()">Data Reset</button>
       </div>
     </div>
-
     <div id="a-dispute" class="hidden">
       <div class="box">
         <h3>নতুন Bill Dispute (রিডারের হয়ে এন্ট্রি)</h3>
@@ -313,7 +309,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <div id="dp-list" class="ctr" style="margin-top:12px;overflow-x:auto"></div>
       </div>
     </div>
-
     <div id="a-report" class="hidden">
       <div class="box">
         <h3>Report Generator</h3>
@@ -333,7 +328,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       <div id="p-dl" class="row hidden" style="margin-bottom:14px"><button class="btn green" style="margin-top:0" onclick="dlPdf()">⬇ Download PDF</button><button class="btn green" style="margin-top:0" onclick="dlXls()">⬇ Download Excel</button></div>
       <div id="p-out" class="box rep hidden"></div>
     </div>
-
     <div id="a-settings" class="hidden">
       <div class="box">
         <h3>Admin Email</h3>
@@ -364,7 +358,6 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
     </div>
   </div>
 </div>
-
 <div id="pdf-m" class="modal hidden"><div class="mbox">
   <h3>PDF সেটিংস</h3>
   <label style="margin-top:0">Page Size</label><select id="pd-size"><option>A4</option><option>A3</option><option>Letter</option><option>Legal</option></select>
@@ -390,10 +383,9 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 </div></div>
 <div id="shot" class="ctr"></div>
 <div id="msg"></div>
-
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbzs49c0967WzAKqmiwx7D068p8jSjXSi38pkaOqwDsy2lglmx7T1n7TYPD6H5uVzgHz/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbw3TNumUTuCg4_i0YmXRC8JZzxycvk8lBoZPPN1uNXVLd8V7ezUbirrmXfqXv5ruXI2/exec'; // Apps Script Web App এর /exec লিংক
 var DOPT={types:['Bill Delete','Bill Not Print'],statuses:['Request Progress','SM Pending','Solved']};
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
@@ -419,7 +411,6 @@ function fillDisOpts(){
 function loadDisOpts(cb){run('getDisputeOpts',{},o=>{DOPT=o;fillDisOpts();if(cb)cb()})}
 const remCell=(arr,i,t)=>t?'<span class="rem-full">'+esc(t)+'</span><button class="link rem-btn" onclick="viewTxt('+arr+'['+i+'].remarks)">🔍 View</button>':'—';
 function viewTxt(t){$('tx-v').textContent=t||'';$('tx-m').classList.remove('hidden')}
-
 const tc=(t,b)=>!t?'—':(b&&t!==b?'<span style="color:var(--'+(t<b?'green':'red')+');font-weight:700">'+t+'</span> <span class="muted">('+b+')</span>':t);
 function run(fn,arg,cb){
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,arg:arg,auth:auth})})
@@ -430,7 +421,6 @@ function setTab(scr,pre,list,t){
   document.querySelectorAll('#'+scr+' .tabs div').forEach(d=>d.classList.toggle('on',d.dataset.t===t));
   list.forEach(x=>$(pre+x).classList.toggle('hidden',x!==t));
 }
-
 /* ---------- Login / Session (লগআউট শুধু বাটন চাপলে) ---------- */
 function loadInfo(){run('appInfo',{},i=>{$('l-first').classList.toggle('hidden',!i.firstRun);$('l-note').classList.toggle('hidden',!i.firstRun)})}
 function doLogin(){
@@ -461,7 +451,6 @@ function logout(){
   user=null;auth=null;try{localStorage.removeItem('mbm')}catch(e){}
   show('scr-login');loadInfo();
 }
-
 /* ---------- Reader ---------- */
 function rTab(t){
   setTab('scr-home','r-',['daily','dash','disp'],t);
@@ -548,7 +537,6 @@ function loadMyDisp(){
       l.map((d,i)=>'<tr><td>'+d.date+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+remCell('myDisp',i,d.remarks)+'</td><td>'+(d.photo?'<button class="link" onclick="viewImg(myDisp['+i+'].photo)">🖼 View Image</button>':'—')+'</td><td>'+badge(d.status)+'</td></tr>').join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
 }
-
 /* ---------- Admin ---------- */
 function adminTab(t){
   setTab('scr-admin','a-',['dash','home','daily','users','target','dispute','report','settings'],t);
@@ -571,7 +559,7 @@ function matrixHtml(t){
   return h+'</table></div>';
 }
 function renderModel(m){
-  let h='<div style="font-size:13px;font-weight:700;color:var(--red)">'+esc(m.office||OFFICE)+'</div><h3 style="margin:0">'+esc(m.title)+'</h3><div class="muted">'+esc(m.range)+'</div>';
+  let h='<div style="font-size:20px;font-weight:700;color:#12264a">'+esc(m.office||OFFICE)+'</div><div style="font-size:17px;font-weight:700;color:#2b6cc4;margin-top:2px">'+esc(m.title)+'</div><div class="muted" style="font-size:13px">'+esc(m.range)+'</div>';
   (m.info||[]).forEach(i=>h+='<div style="font-size:13px;margin-top:6px">'+esc(i)+'</div>');
   m.tables.forEach(t=>{
     if(t.title)h+='<h3 style="margin:14px 0 0">'+esc(t.title)+'</h3>';
@@ -579,6 +567,35 @@ function renderModel(m){
     h+='<div style="overflow-x:auto;margin-top:8px"><table><tr>'+t.head.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+
       t.rows.map(r=>'<tr>'+r.map(c=>'<td class="'+(c==='Fail'?'bad':c==='Achieved'?'good':'')+'">'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>';
   });
+  return h;
+}
+/* Dashboard: রিডার অনুযায়ী বিস্তারিত টেবিল */
+function rdTable(rs){
+  if(!rs.length)return '<div style="padding:4px 14px 16px" class="muted">এই মাসের কোনো Target/এন্ট্রি নেই</div>';
+  const n=v=>Number(v).toLocaleString('en-US');
+  const rows=rs.map(q=>{const avg=q.days>0?Math.round(q.done/q.days):0;
+    return {n:q.name,w:q.work,d:q.daily,dn:q.done,avg:avg,pend:Math.max(0,q.work-q.done),pct:q.work>0?q.done/q.work*100:0,gap:avg-q.daily}});
+  const S={w:0,d:0,dn:0,avg:0,pend:0};
+  rows.forEach(r=>{S.w+=r.w;S.d+=r.d;S.dn+=r.dn;S.avg+=r.avg;S.pend+=r.pend});
+  const tp=S.w>0?S.dn/S.w*100:0,tg=S.avg-S.d,mx=Math.max(1,...rows.map(r=>r.dn));
+  const HC=['#1f3a8a','#2f55c9','#7b3fc4','#0e7a5f','#2a6ab5','#d3203a','#c45a00','#34404f','#34404f'];
+  const HT=['Meter Reader Name','Total Target','Per Day Target','Total Done','Avg Done/Day','Pending','Overall %','Target Status','Daily Gap'];
+  const st=g=>g>=0?['On Track','#d9f2e3','#146c3b']:['Behind Target','#fbe0e3','#a31f2d'];
+  const gp=g=>(g>0?'+':'')+g;
+  let h='<div style="padding:4px 14px 16px"><div style="font-weight:700;margin-bottom:6px">রিডার অনুযায়ী</div><div style="overflow-x:auto"><table class="rdt"><tr>'+HT.map((t,i)=>'<th style="background:'+HC[i]+'">'+t+'</th>').join('')+'</tr>';
+  rows.forEach((r,i)=>{
+    const c=MXC[i%5],s=st(r.gap),w=Math.round(r.dn/mx*100);
+    h+='<tr style="background:'+c[1]+'"><td class="nm" style="color:'+c[0]+'">'+esc(r.n)+'</td>'+
+      '<td style="color:#1d4ed8">'+n(r.w)+'</td><td style="color:#7b3fc4">'+n(r.d)+'</td>'+
+      '<td style="color:#0e7a5f;font-weight:700;background-image:linear-gradient(90deg,#7fcf9f,#cfeedd '+w+'%,transparent '+w+'%)">'+n(r.dn)+'</td>'+
+      '<td style="color:#1d4ed8">'+n(r.avg)+'</td><td style="color:#d3203a">'+n(r.pend)+'</td>'+
+      '<td style="color:#c45a00">'+r.pct.toFixed(1)+'%</td>'+
+      '<td style="background:'+s[1]+';color:'+s[2]+'">'+s[0]+'</td>'+
+      '<td style="color:'+(r.gap>=0?'#146c3b':'#a31f2d')+'">'+gp(r.gap)+'</td></tr>';
+  });
+  const ts=st(tg);
+  h+='<tr class="tt"><td style="text-align:left">Total</td><td>'+n(S.w)+'</td><td>'+n(S.d)+'</td><td>'+n(S.dn)+'</td><td>'+n(S.avg)+'</td><td>'+n(S.pend)+'</td><td>'+tp.toFixed(1)+'%</td>'+
+    '<td style="color:'+ts[2]+'">'+ts[0]+'</td><td style="color:'+(tg>=0?'#146c3b':'#a31f2d')+'">'+gp(tg)+'</td></tr></table></div></div>';
   return h;
 }
 function loadAdash(){
@@ -592,7 +609,7 @@ function loadAdash(){
       '<div class="kg">'+c('k1','মোট কাজ',r.work)+c('k2','মোট বিল হয়েছে',r.done)+c('k3','কাজ হয়েছে',r.pct+'%')+c('k4','Pending',r.pending)+c('k6','মোট ইউনিট',r.unit)+c('k5','বিল Dispute',d.total)+'</div>'+
       '<div style="padding:0 14px 6px"><div class="pb"><i style="width:'+Math.min(100,r.pct)+'%;background:'+col(r.pct)+'"></i></div></div>'+
       '<div style="padding:6px 14px 10px">'+d.order.map(s=>chip(s,d.by[s],sbg(s),SF[s]||'#12264a')).join('')+chip('অন্যান্য',d.other,'#e5e7eb','#374151')+'</div>'+
-      (r.readers.length?'<div style="padding:4px 14px 16px"><div style="font-weight:700;margin-bottom:6px">রিডার অনুযায়ী</div>'+r.readers.map(q=>{const p=q.work>0?Math.round(q.done/q.work*100):0;return '<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+esc(q.name)+'</span><b style="color:'+col(p)+'">'+q.done+' / '+q.work+' ('+p+'%)</b></div><div class="pb" style="height:10px"><i style="width:'+Math.min(100,p)+'%;background:'+col(p)+'"></i></div></div>'}).join('')+'</div>':'<div style="padding:4px 14px 16px" class="muted">এই মাসের কোনো Target/এন্ট্রি নেই</div>');
+      rdTable(r.readers);
   });
 }
 function loadSummary(){
@@ -600,7 +617,6 @@ function loadSummary(){
   if(f&&t&&f>t){toast('From তারিখ To-এর আগে হতে হবে');return}
   run('adminSummary',{from:f,to:t,month:val('h-bm')},m=>{$('h-out').innerHTML=renderModel(m)});
 }
-
 /* Users */
 function loadUsers(){
   run('adminListUsers',{},list=>{
@@ -635,7 +651,6 @@ function delUser(){
   if(!confirm(val('u-name')+' ('+val('u-mob')+') কে ডিলিট করবেন?'))return;
   run('adminDeleteUser',{mobile:val('u-mob')},r=>{toast(r.msg);if(r.ok){resetUserForm();loadUsers()}});
 }
-
 /* Target */
 function tcalc(i){
   const w=Number(val('tw'+i))||0,d=Number(val('td'+i))||Number(val('tg-days'))||26;
@@ -750,7 +765,6 @@ function resetData(){
   if(!confirm('অ্যাপের সব Target ও Daily এন্ট্রি রিসেট করবেন?\n(Google Sheet ও Report ট্যাবের ডেটা থাকবে)'))return;
   run('adminResetData',{},r=>{toast(r.msg);loadTarget()});
 }
-
 /* Dispute */
 var dpList=[],dpCur=null;
 function loadDisputes(){
@@ -831,7 +845,6 @@ function adminSaveDispute(){
     toast(r.msg);if(r.ok){['dp-inst','dp-read','dp-rem','dp-type','dp-name','dp-meter'].forEach(i=>$(i).value='');PH.dp=[];$('dp-photos').textContent='';loadDisputes()}
   });
 }
-
 /* Report: আগে View, তারপর Download */
 function genReport(){
   const kind=document.querySelector('input[name=pk]:checked').value,f=val('p-from'),t=val('p-to');
@@ -904,7 +917,6 @@ async function dlXls(){
   const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   const a=document.createElement('a');a.href=url;a.download=baseName()+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
-
 /* Settings */
 function loadSettings(){
   run('adminGetEmail',{},r=>{$('em-val').value=r.email;$('em-on').checked=r.mailOn});
@@ -937,7 +949,6 @@ function drawRemarks(){
 function saveRemarks(){run('adminSaveRemarks',{list:remarkList},r=>{remarkList=r.list;drawRemarks();toast(r.msg)})}
 function addRemark(){const t=val('rm-new').replace(/,/g,' ').trim();if(!t)return;if(remarkList.indexOf(t)<0)remarkList.push(t);$('rm-new').value='';saveRemarks()}
 function delRemark(i){remarkList.splice(i,1);saveRemarks()}
-
 autoLogin();
 </script>
 </body>
