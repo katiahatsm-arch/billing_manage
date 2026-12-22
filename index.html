@@ -393,7 +393,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbzCjKegqp1CbwMcr8jI-v3J-5Wc-2w7hfBAfBv_MBLRwH__OKFnD7ZHYw77BzxOb_Rk/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbyYi3_ho-DS474-GpuyhKMAB5o8DzDbpa_Lm7Gym40giMkZRdRbHVAmRf1-BNZiC7M-/exec'; // Apps Script Web App এর /exec লিংক
 var DOPT={types:['Bill Delete','Bill Not Print'],statuses:['Request Progress','SM Pending','Solved']};
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
@@ -592,8 +592,27 @@ function loadAdash(){
       '<div class="kg">'+c('k1','মোট কাজ',r.work)+c('k2','মোট বিল হয়েছে',r.done)+c('k3','কাজ হয়েছে',r.pct+'%')+c('k4','Pending',r.pending)+c('k6','মোট ইউনিট',r.unit)+c('k5','বিল Dispute',d.total)+'</div>'+
       '<div style="padding:0 14px 6px"><div class="pb"><i style="width:'+Math.min(100,r.pct)+'%;background:'+col(r.pct)+'"></i></div></div>'+
       '<div style="padding:6px 14px 10px">'+d.order.map(s=>chip(s,d.by[s],sbg(s),SF[s]||'#12264a')).join('')+chip('অন্যান্য',d.other,'#e5e7eb','#374151')+'</div>'+
-      (r.readers.length?'<div style="padding:4px 14px 16px"><div style="font-weight:700;margin-bottom:6px">রিডার অনুযায়ী</div>'+r.readers.map(q=>{const p=q.work>0?Math.round(q.done/q.work*100):0;return '<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+esc(q.name)+'</span><b style="color:'+col(p)+'">'+q.done+' / '+q.work+' ('+p+'%)</b></div><div class="pb" style="height:10px"><i style="width:'+Math.min(100,p)+'%;background:'+col(p)+'"></i></div></div>'}).join('')+'</div>':'<div style="padding:4px 14px 16px" class="muted">এই মাসের কোনো Target/এন্ট্রি নেই</div>');
+      (r.readers.length?readerTable(r):'<div style="padding:4px 14px 16px" class="muted">এই মাসের কোনো Target/এন্ট্রি নেই</div>'));
   });
+}
+/* Admin Dashboard — রিডার টেবিল (ছবির ফরম্যাটে: Total Target, Per Day, Done, Avg, Pending, %, Status, Gap + Total) */
+function readerTable(r){
+  const td=(v,st)=>'<td style="'+(st||'')+'">'+esc(v)+'</td>';
+  let h='<div style="padding:4px 14px 16px;overflow-x:auto"><table style="font-size:13px;min-width:900px"><tr>'+
+    ['Meter Reader Name','Total Target','Per Day Target','Total Done','Avg Done/Day','Pending','Overall %','Target Status','Daily Gap'].map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+  const T={work:0,perDay:0,done:0,avg:0,pending:0,gap:0};
+  r.readers.forEach((q,i)=>{
+    const col=MXC[i%5],on=q.gap>=0;
+    T.work+=q.work;T.perDay+=q.perDay;T.done+=q.done;T.avg+=q.avg;T.pending+=q.pending;T.gap+=q.gap;
+    h+='<tr>'+td(q.name,'color:'+col[0]+';background:'+col[1]+';font-weight:700')+td(q.work)+td(q.perDay)+
+      td(q.done,'font-weight:700;color:#0e8f7a')+td(q.avg)+td(q.pending,'font-weight:700;color:'+(q.pending>0?'#a31f2d':'#146c3b'))+
+      td(q.pct+'%')+td(on?'On Track':'Behind Target','font-weight:700;color:'+(on?'#146c3b':'#a31f2d'))+
+      td((q.gap>0?'+':'')+q.gap,'font-weight:700;color:'+(on?'#146c3b':'#a31f2d'))+'</tr>';
+  });
+  const tp=T.work>0?Math.round(T.done/T.work*100):0,ton=T.gap>=0;
+  h+='<tr style="background:#eaf1fb;font-weight:700">'+td('Total')+td(T.work)+td(T.perDay.toFixed(1))+td(T.done)+td(T.avg)+td(T.pending)+
+    td(tp+'%')+td(ton?'On Track':'Behind Target','color:'+(ton?'#146c3b':'#a31f2d'))+td((T.gap>0?'+':'')+T.gap,'color:'+(ton?'#146c3b':'#a31f2d'))+'</tr>';
+  return h+'</table><div class="muted" style="margin-top:6px">Daily Gap = মোট হয়েছে − (Per Day Target × এ পর্যন্ত অতিক্রান্ত দিন) | Avg Done/Day = মোট হয়েছে ÷ এন্ট্রি দেওয়া দিন</div></div>';
 }
 function loadSummary(){
   const f=val('h-from'),t=val('h-to');
