@@ -52,7 +52,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 .link{border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer;font-size:13px}
 .opt{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:15px}
 .opt input{width:20px;height:20px;accent-color:var(--blue);padding:0}
-.pill{font-size:11px;padding:2px 8px;border-radius:10px;background:#d6e3f5}.pill.admin{background:var(--navy);color:#fff}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px;background:#d6e3f5}.pill.admin{background:var(--navy);color:#fff}.pill.officer{background:#7b4bc4;color:#fff}
 .st{display:inline-block;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:600}
 .sw{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
 .tgl{position:relative;width:46px;height:26px;flex:none;margin:0}.tgl input{opacity:0;width:0;height:0}
@@ -67,6 +67,10 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 .mbox{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
 #shot{position:fixed;left:0;top:0;width:900px;z-index:-1;pointer-events:none;background:#fff;color:#12264a}
 #shot th,#shot td{padding:8px 6px;font-size:14px}#shot th{background:#e6f0fc}
+/* Landscape Screenshot: অফস্ক্রিন চওড়া কপি (Dashboard / Report) */
+#shotw{position:fixed;left:0;top:0;z-index:-1;pointer-events:none;background:#fff;color:#12264a;padding:0;margin:0}
+#shotw .dbc{box-shadow:none;margin:0;border-radius:0}
+#shotw .box{margin:0;border-radius:0}
 .dbc{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 6px rgba(10,60,120,.15);margin-bottom:14px}
 .dbh{background:linear-gradient(135deg,#12264a,#2b6cc4);color:#fff;padding:14px 18px}
 .kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:14px}
@@ -171,9 +175,9 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
     </div>
   </div>
 </div>
-<!-- ===== Admin ===== -->
+<!-- ===== Admin / Officer ===== -->
 <div id="scr-admin" class="hidden">
-  <div class="hdr"><div class="hin wide"><img class="hl" src="logo.png" alt=""><div class="ht">Admin Dashboard<small id="h-name-a"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
+  <div class="hdr"><div class="hin wide"><img class="hl" src="logo.png" alt=""><div class="ht"><span id="h-ttl">Admin Dashboard</span><small id="h-name-a"></small></div><button class="out" onclick="logout()">Logout</button></div></div>
   <div class="tabs">
     <div class="on" data-t="dash" style="--c:#0f9d8a" onclick="adminTab('dash')">Dashboard</div>
     <div data-t="home" style="--c:#2b6cc4" onclick="adminTab('home')">Home</div>
@@ -189,7 +193,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       <div class="box"><div class="row" style="align-items:end;flex-wrap:wrap">
         <div style="flex:1 1 160px"><label style="margin-top:0">Billing Month</label><input id="db-m" type="month" onchange="loadAdash()"></div>
         <button class="btn" style="margin-top:0;flex:0 0 100px" onclick="loadAdash()">Refresh</button>
-        <button class="btn" style="margin-top:0;flex:0 0 150px;background:#7b4bc4" onclick="snap($('db-card'),'Dashboard_'+(val('db-m')||today()))">📷 Screenshot</button>
+        <button class="btn" style="margin-top:0;flex:0 0 150px;background:#7b4bc4" onclick="shotDash()">📷 Screenshot</button>
       </div></div>
       <div id="db-card" class="dbc"></div>
     </div>
@@ -225,8 +229,9 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         </div>
         <div class="row">
           <div><label>পাসওয়ার্ড</label><input id="u-pass" placeholder="পাসওয়ার্ড"></div>
-          <div><label>Role</label><select id="u-role"><option value="reader">Meter Reader</option><option value="admin">Admin</option></select></div>
+          <div><label>Role</label><select id="u-role"><option value="reader">Meter Reader</option><option value="officer">Officer</option><option value="admin">Admin</option></select></div>
         </div>
+        <div class="muted" style="margin-top:6px">Officer: শুধু Dashboard, Bill Dispute (দেখা ও Status বদল) এবং Report Generator ব্যবহার করতে পারবে।</div>
         <label class="opt"><input type="checkbox" id="u-active" checked> অ্যাকাউন্ট সক্রিয়</label>
         <button class="btn" id="u-save" onclick="saveUser()">Save User</button>
         <button class="btn ghost hidden" id="u-cancel" onclick="resetUserForm()">Cancel</button>
@@ -278,7 +283,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
       </div>
     </div>
     <div id="a-dispute" class="hidden">
-      <div class="box">
+      <div id="dp-new" class="box">
         <h3>নতুন Bill Dispute (রিডারের হয়ে এন্ট্রি)</h3>
         <label style="margin-top:0">রিডার</label><select id="dp-rd"></select>
         <label>Dispute Type</label><select id="dp-type"><option value="">Select Dispute Type</option><option>Bill Delete</option><option>Bill Not Print</option></select>
@@ -327,7 +332,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <select id="p-mob"></select>
         <button class="btn" onclick="genReport()">View Report</button>
       </div>
-      <div id="p-dl" class="row hidden" style="margin-bottom:14px"><button class="btn green" style="margin-top:0" onclick="dlPdf()">⬇ Download PDF</button><button class="btn green" style="margin-top:0" onclick="dlXls()">⬇ Download Excel</button></div>
+      <div id="p-dl" class="row hidden" style="margin-bottom:14px;flex-wrap:wrap"><button class="btn green" style="margin-top:0" onclick="dlPdf()">⬇ Download PDF</button><button class="btn green" style="margin-top:0" onclick="dlXls()">⬇ Download Excel</button><button class="btn" style="margin-top:0;background:#7b4bc4" onclick="shotReport()">📷 Screenshot</button></div>
       <div id="p-out" class="box rep hidden"></div>
     </div>
     <div id="a-settings" class="hidden">
@@ -398,7 +403,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 <div id="msg"></div>
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbwr-wxwUCMwLUEQ029Ltc2HPTw-XIyqf-M9Gd-8PWVXgoZm0UD1-p1p-w9sLO0NAxye/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbzmOxUHSMEyk6_l-9ZSZrFf3rR5bI4TyB4HhS3AfWiu3Nd_18rwwiO9wKknRNJIZweR/exec'; // Apps Script Web App এর /exec লিংক
 var DOPT={types:['Bill Delete','Bill Not Print'],statuses:['Request Progress','SM Pending','Solved'],colors:{}};
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
@@ -409,6 +414,9 @@ const toast=t=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTi
 const show=id=>['scr-login','scr-home','scr-admin'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const stat=(w,done,l)=>'<div>কাজ ('+l+')<b>'+w+'</b></div><div>সম্পন্ন ('+Math.round(done/w*100)+'%)<b>'+done+'</b></div><div>বাকি<b>'+Math.max(0,w-done)+'</b></div>';
+/* Officer: শুধু এই ট্যাবগুলো (Dashboard, Dispute Resolution, Report Generator) */
+const OFF_TABS=['dash','dispute','report'];
+const isOff=()=>!!user&&user.role==='officer';
 /* Dispute Status-এর রং: Admin-এর সেট করা (DOPT.colors) আগে, না থাকলে ডিফল্ট */
 const SC={'Solved':'#d9f2e3','SM Pending':'#fff0c7','Request Progress':'#d6e3f5','Pending':'#e5e7eb'},SF={'Solved':'#146c3b','SM Pending':'#8a6100'};
 const PALS=['#e5d9f7','#d3f1f5','#ffe0cc','#e3f2c9','#fbd5e5'];
@@ -459,10 +467,17 @@ function enter(r,mob,pass){
   user=r.user;auth={mobile:mob,password:pass};loadDisOpts();
   try{localStorage.setItem('mbm',JSON.stringify(auth))}catch(e){}
   const d=today();
-  if(user.role==='admin'){
-    show('scr-admin');$('h-name-a').textContent=user.name+' ('+OFFICE+')';
+  if(user.role==='admin'||user.role==='officer'){
+    const off=user.role==='officer';
+    show('scr-admin');
+    $('h-ttl').textContent=off?'Officer Dashboard':'Admin Dashboard';
+    $('h-name-a').textContent=user.name+' ('+OFFICE+')';
+    // Officer: শুধু Dashboard / Dispute / Report ট্যাব দেখায়; Dispute-এ নতুন এন্ট্রি ফর্ম লুকানো
+    document.querySelectorAll('#scr-admin .tabs div').forEach(t=>t.classList.toggle('hidden',off&&OFF_TABS.indexOf(t.dataset.t)<0));
+    $('dp-new').classList.toggle('hidden',off);$('dp-box').classList.add('hidden');
     $('h-to').value=d;$('h-from').value=d.slice(0,8)+'01';$('tg-m').value=$('ef-m').value=d.slice(0,7);
-    $('db-m').value=d.slice(0,7);adminTab('dash');loadUsers();
+    $('db-m').value=d.slice(0,7);adminTab('dash');
+    if(off)loadReaders();else loadUsers();
   }else{
     show('scr-home');$('h-name-r').textContent=user.name+' ('+OFFICE+')';
     $('rd-bm').value=d.slice(0,7);$('r-date').value='';
@@ -560,10 +575,13 @@ function loadMyDisp(){
       l.map((d,i)=>'<tr><td>'+d.date+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.reading)+'</td><td>'+remCell('myDisp',i,d.remarks)+'</td><td>'+(d.photo?'<button class="link" onclick="viewImg(myDisp['+i+'].photo)">🖼 View Image</button>':'—')+'</td><td>'+badge(d.status)+'</td></tr>').join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
 }
-/* ---------- Admin ---------- */
+/* ---------- Admin / Officer ---------- */
 function adminTab(t){
+  if(isOff()&&OFF_TABS.indexOf(t)<0)t='dash'; // Officer অন্য ট্যাবে যেতে পারবে না
   setTab('scr-admin','a-',['dash','home','daily','users','target','dispute','report','settings'],t);
-  if(t==='dash')loadAdash();if(t==='daily'&&val('ad-rd'))loadHome('ad');if(t==='home')loadSummary();if(t==='users')loadUsers();if(t==='target')loadTarget();if(t==='dispute'){if(!val('dp-date'))$('dp-date').value=today();showAdBm();loadDisputes();}if(t==='settings')loadSettings();
+  if(t==='dash')loadAdash();if(t==='daily'&&val('ad-rd'))loadHome('ad');if(t==='home')loadSummary();if(t==='users')loadUsers();if(t==='target')loadTarget();
+  if(t==='dispute'){if(!isOff()){if(!val('dp-date'))$('dp-date').value=today();showAdBm()}loadDisputes();}
+  if(t==='settings')loadSettings();
 }
 const MXC=[['#1d4ed8','#eef4ff'],['#7b3fc4','#f4eeff'],['#0e8f7a','#e9fbf7'],['#d3203a','#fff0f2'],['#c45a00','#fff4e8']];
 function matrixHtml(t){
@@ -644,12 +662,20 @@ function loadSummary(){
   run('adminSummary',{from:f,to:t,month:val('h-bm')},m=>{$('h-out').innerHTML=renderModel(m)});
 }
 /* Users */
+const roleLbl=r=>r==='admin'?'Admin':r==='officer'?'Officer':'Reader';
+const isRdr=u=>u.role!=='admin'&&u.role!=='officer';
 function loadUsers(){
   run('adminListUsers',{},list=>{
     users=list;
-    $('u-list').innerHTML='<table><tr><th>নাম</th><th>Role</th><th></th></tr>'+list.map((u,i)=>'<tr><td>'+esc(u.name)+'<br><span class="muted">'+u.mobile+(u.active?'':' · নিষ্ক্রিয়')+'</span></td><td><span class="pill '+(u.role==='admin'?'admin':'')+'">'+(u.role==='admin'?'Admin':'Reader')+'</span></td><td><button class="link" onclick="editUser('+i+')">Edit</button></td></tr>').join('')+'</table>';
-    const ro=list.filter(u=>u.role!=='admin').map(u=>'<option value="'+u.mobile+'">'+esc(u.name)+' ('+u.mobile+')</option>').join('');$('p-mob').innerHTML=ro;const pv=$('ad-rd').value;$('ad-rd').innerHTML=ro;if(pv)$('ad-rd').value=pv;
+    $('u-list').innerHTML='<table><tr><th>নাম</th><th>Role</th><th></th></tr>'+list.map((u,i)=>'<tr><td>'+esc(u.name)+'<br><span class="muted">'+u.mobile+(u.active?'':' · নিষ্ক্রিয়')+'</span></td><td><span class="pill '+(u.role==='admin'?'admin':u.role==='officer'?'officer':'')+'">'+roleLbl(u.role)+'</span></td><td><button class="link" onclick="editUser('+i+')">Edit</button></td></tr>').join('')+'</table>';
+    const ro=list.filter(isRdr).map(u=>'<option value="'+u.mobile+'">'+esc(u.name)+' ('+u.mobile+')</option>').join('');$('p-mob').innerHTML=ro;const pv=$('ad-rd').value;$('ad-rd').innerHTML=ro;if(pv)$('ad-rd').value=pv;
     const dv=$('dp-rd').value;$('dp-rd').innerHTML=ro;if(dv)$('dp-rd').value=dv;
+  });
+}
+/* Officer: শুধু রিডারের তালিকা (Report Generator-এর Single Reader সিলেক্টের জন্য) */
+function loadReaders(){
+  run('officerReaders',{},list=>{
+    $('p-mob').innerHTML=list.map(u=>'<option value="'+u.mobile+'">'+esc(u.name)+' ('+u.mobile+')</option>').join('');
   });
 }
 function editUser(i){
@@ -743,15 +769,50 @@ function efDesc(){
 const safe=s=>String(s||'').replace(/[\\\/:*?"<>|]+/g,'').trim().replace(/\s+/g,'_');
 let shotUrl='',shotBlob=null,shotFile='screenshot.png';
 const shotBase=()=>(val('ef-r')?safe($('ef-r').selectedOptions[0].text):'Daily_Entries')+'_'+today();
+/* ক্যানভাস → Screenshot বক্সে দেখানো */
+function showShot(cv,name){
+  shotUrl=cv.toDataURL('image/png');shotFile=safe(name)+'.png';shotBlob=null;
+  cv.toBlob(b=>{shotBlob=b},'image/png');
+  $('sh-img').src=shotUrl;$('sh-m').classList.remove('hidden');
+}
 async function snap(el,name){
   if(!window.html2canvas){toast('Screenshot লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন');return false}
   toast('স্ক্রিনশট তৈরি হচ্ছে...');
   try{
     const cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true});
-    shotUrl=cv.toDataURL('image/png');shotFile=safe(name)+'.png';shotBlob=null;
-    cv.toBlob(b=>{shotBlob=b},'image/png');
-    $('sh-img').src=shotUrl;$('sh-m').classList.remove('hidden');return true;
+    showShot(cv,name);return true;
   }catch(e){toast('স্ক্রিনশট তৈরি করা যায়নি');return false}
+}
+/* Landscape Screenshot: এলিমেন্টের কপি অফস্ক্রিনে minW px চওড়া করে রেন্ডার (মোবাইলেও সম্পূর্ণ রিপোর্ট আসে);
+   কন্টেন্ট আরও চওড়া হলে (যেমন অনেক তারিখের Matrix) প্রস্থ নিজে বাড়ে */
+async function snapWide(el,name,minW){
+  if(!window.html2canvas){toast('Screenshot লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন');return false}
+  toast('স্ক্রিনশট তৈরি হচ্ছে...');
+  const wrap=document.createElement('div');wrap.id='shotw';
+  const cl=el.cloneNode(true);cl.removeAttribute('id');cl.classList.remove('hidden');cl.style.margin='0';
+  cl.querySelectorAll('[style*="overflow"],.mx').forEach(n=>{n.style.overflow='visible'});
+  wrap.style.width=minW+'px';wrap.appendChild(cl);document.body.appendChild(wrap);
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  try{
+    await wait(80);
+    const w=Math.max(minW,wrap.scrollWidth);wrap.style.width=w+'px';
+    await wait(40);
+    const h=wrap.scrollHeight,sc=Math.min(2,Math.sqrt(14e6/(w*h)));
+    const cv=await html2canvas(wrap,{scale:sc,backgroundColor:'#ffffff',useCORS:true,width:w,height:h,windowWidth:w,windowHeight:h});
+    showShot(cv,name);return true;
+  }catch(e){toast('স্ক্রিনশট তৈরি করা যায়নি');return false}
+  finally{wrap.remove()}
+}
+/* Admin Dashboard Screenshot — ১৪০০px Landscape */
+function shotDash(){
+  if(!$('db-card').children.length||!val('db-m')){toast('আগে Billing Month সিলেক্ট করে Dashboard দেখুন');return}
+  snapWide($('db-card'),'Dashboard_'+(val('db-m')||today()),1400);
+}
+/* Report Generator Screenshot — যে রিপোর্ট স্ক্রিনে দেখাচ্ছে হুবহু সেটি */
+function shotReport(){
+  if(!lastModel||$('p-out').classList.contains('hidden')){toast('আগে View Report চাপুন');return}
+  const wide=lastModel.tables.some(t=>t.matrix);
+  snapWide($('p-out'),baseName(),wide?1400:1100);
 }
 async function shotEnt(){
   if(!tgView.length){toast('স্ক্রিনশট নেওয়ার মতো এন্ট্রি নেই');return}
@@ -795,11 +856,12 @@ function resetData(){
 var dpList=[],dpCur=null;
 function loadDisputes(){
   run('adminListDisputes',{status:val('dp-filter'),month:val('dp-m')},list=>{
-    dpList=list;const ST=DOPT.statuses;
-    $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Name</th><th>Meter</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th><th></th></tr>'+list.map((d,i)=>{
+    dpList=list;const ST=DOPT.statuses,off=isOff();
+    $('dp-list').innerHTML=list.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Name</th><th>Meter</th><th>Install</th><th>Reading</th><th>সমস্যা</th><th>Status</th>'+(off?'':'<th></th>')+'</tr>'+list.map((d,i)=>{
       const o=ST.indexOf(d.status)<0?[d.status].concat(ST):ST;
       const ph=d.photo?'<br><button class="link" onclick="viewImg(dpList['+i+'].photo)">🖼 View Image</button>':'';
-      return '<tr><td>'+d.date+'</td><td>'+esc(d.uname||d.mobile)+'</td><td>'+esc(d.name||'')+'</td><td>'+esc(d.meter||'')+'</td><td>'+esc(d.inst)+' '+ph+'</td><td>'+esc(d.reading)+'</td><td>'+remCell('dpList',i,d.remarks)+'</td><td><select style="padding:6px;font-size:13px;font-weight:600;background:'+sbg(d.status)+';color:'+sfg(d.status)+'" onchange="resolve('+d.row+',this)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></td><td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td></tr>';
+      // Officer: শুধু Status বদলাতে পারবে (Edit/Delete নেই)
+      return '<tr><td>'+d.date+'</td><td>'+esc(d.uname||d.mobile)+'</td><td>'+esc(d.name||'')+'</td><td>'+esc(d.meter||'')+'</td><td>'+esc(d.inst)+' '+ph+'</td><td>'+esc(d.reading)+'</td><td>'+remCell('dpList',i,d.remarks)+'</td><td><select style="padding:6px;font-size:13px;font-weight:600;background:'+sbg(d.status)+';color:'+sfg(d.status)+'" onchange="resolve('+d.row+',this)">'+o.map(s=>'<option'+(d.status===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></td>'+(off?'':'<td><button class="link" onclick="editDisp('+i+')">Edit</button> <button class="link" style="color:var(--red)" onclick="delDisp('+i+')">Delete</button></td>')+'</tr>';
     }).join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
   });
 }
