@@ -303,7 +303,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <h3>Dispute এডিট — <span id="dpe-t"></span></h3>
         <div class="row"><div><label style="margin-top:0">Date</label><input id="dpe-d" type="date"></div><div><label style="margin-top:0">Status</label><select id="dpe-s"><option>Request Progress</option><option>SM Pending</option><option>Solved</option><option>Pending</option></select></div></div>
         <div class="row"><div><label>Installation No</label><input id="dpe-i" inputmode="numeric"></div><div><label>Present Reading</label><input id="dpe-r" inputmode="numeric"></div></div>
-        <label>সমস্যার বিবরণ</label><input id="dpe-m">
+        <div class="row"><div><label>Dispute Type</label><select id="dpe-ty"></select></div><div><label>সমস্যা / Remarks</label><input id="dpe-m"></div></div>
         <div class="row"><button class="btn green" onclick="saveDisp()">Update</button><button class="btn ghost" onclick="$('dp-box').classList.add('hidden')">Cancel</button></div>
       </div>
       <div class="box">
@@ -312,7 +312,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
           <select id="dp-filter" onchange="loadDisputes()"><option value="">সব Status</option><option>Request Progress</option><option>SM Pending</option><option>Solved</option><option>Pending</option></select>
           <input id="dp-m" type="month" onchange="loadDisputes()">
         </div>
-        <div class="muted" style="margin-top:8px">Solved / Reader Latte Pending করলে রিডারের WhatsApp-এ পূর্ণ তথ্যের মেসেজ তৈরি হবে।</div>
+        <div class="muted" style="margin-top:8px">Solved / Reader Latte Pending করলে Admin-এর WhatsApp নম্বরে পূর্ণ তথ্যের মেসেজ তৈরি হবে।</div>
         <div id="dp-list" class="ctr" style="margin-top:12px;overflow-x:auto"></div>
       </div>
     </div>
@@ -342,6 +342,19 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <div class="sw"><b>Admin ইমেলে মেইল পাঠানো</b><label class="tgl"><input type="checkbox" id="em-on" checked><span></span></label></div>
         <div class="muted" style="margin-top:6px">বন্ধ থাকলে নোটিফিকেশন ও PDF কোনো মেইলই যাবে না।</div>
         <button class="btn" onclick="saveEmail()">Save</button>
+      </div>
+      <div class="box">
+        <h3>WhatsApp নোটিফিকেশন</h3>
+        <div class="sw"><b>WhatsApp নোটিফিকেশন চালু</b><label class="tgl"><input type="checkbox" id="wa-on" checked><span></span></label></div>
+        <label>Admin-এর WhatsApp নম্বর</label>
+        <input id="wa-num" inputmode="numeric" maxlength="10" placeholder="10 digit নম্বর">
+        <label>কোন কোন ক্ষেত্রে মেসেজ যাবে</label>
+        <label class="opt"><input type="checkbox" id="wa-e-daily"> ডেইলি রিপোর্ট জমা / আপডেট (রিডার দিলে)</label>
+        <label class="opt"><input type="checkbox" id="wa-e-new"> নতুন Bill Dispute এন্ট্রি (রিডার দিলে)</label>
+        <label class="opt"><input type="checkbox" id="wa-e-st" onchange="waStBox()"> Dispute Status পরিবর্তন</label>
+        <div id="wa-st-box" class="hidden" style="margin-left:8px"><div class="muted">কোন Status-এ গেলে মেসেজ যাবে:</div><div id="wa-st-list"></div></div>
+        <div class="muted" style="margin-top:8px">মেসেজ WhatsApp-এ তৈরি অবস্থায় খোলে, যিনি কাজটি করেছেন তিনি Send চাপলে Admin-এর নম্বরে যায়। Admin-এর নিজের এন্ট্রিতে মেসেজ খোলে না।</div>
+        <button class="btn" onclick="saveWa()">Save WhatsApp Settings</button>
       </div>
       <div class="box">
         <h3>Remarks অপশন</h3>
@@ -395,7 +408,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 </div></div>
 <div id="wa-m" class="modal hidden"><div class="mbox">
   <h3>WhatsApp নোটিফিকেশন</h3>
-  <div class="muted" style="font-size:13px">রিডারকে পূর্ণ তথ্যের মেসেজ পাঠাতে নিচের বাটন চাপুন। WhatsApp-এ মেসেজ তৈরি থাকবে, শুধু Send দিন।</div>
+  <div class="muted" style="font-size:13px">Admin-এর WhatsApp নম্বরে পূর্ণ তথ্যের মেসেজ পাঠাতে নিচের বাটন চাপুন। WhatsApp-এ মেসেজ তৈরি থাকবে, শুধু Send দিন।</div>
   <a id="wa-a" class="btn green" style="text-align:center;text-decoration:none;display:block" target="_blank" rel="noopener" onclick="$('wa-m').classList.add('hidden')">WhatsApp-এ পাঠান</a>
   <button class="btn ghost" onclick="$('wa-m').classList.add('hidden')">Close</button>
 </div></div>
@@ -403,7 +416,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 <div id="msg"></div>
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbzmOxUHSMEyk6_l-9ZSZrFf3rR5bI4TyB4HhS3AfWiu3Nd_18rwwiO9wKknRNJIZweR/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbznur4SyKbed6b73hb5b8o_M8XdCtjo4N0it6XQgqtRzPBZjneHhS7LMgKAGkNoqbaJ/exec'; // Apps Script Web App এর /exec লিংক
 var DOPT={types:['Bill Delete','Bill Not Print'],statuses:['Request Progress','SM Pending','Solved'],colors:{}};
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
@@ -426,7 +439,7 @@ const sfg=s=>(cc(s)&&cc(s).fg)||SF[s]||'#12264a';
 const badge=s=>'<span class="st" style="background:'+sbg(s)+';color:'+sfg(s)+'">'+esc(s)+'</span>';
 function fillDisOpts(){
   const to='<option value="">Select Dispute Type</option>'+DOPT.types.map(t=>'<option>'+esc(t)+'</option>').join('');
-  ['d-type','dp-type'].forEach(id=>{const p=val(id);$(id).innerHTML=to;if(p)$(id).value=p});
+  ['d-type','dp-type','dpe-ty'].forEach(id=>{const p=val(id);$(id).innerHTML=to;if(p)$(id).value=p});
   const so=DOPT.statuses.map(s=>'<option>'+esc(s)+'</option>').join('');
   const pf=val('dp-filter'),pe=val('dpe-s');
   $('dp-filter').innerHTML='<option value="">সব Status</option>'+so;$('dp-filter').value=pf;
@@ -467,6 +480,9 @@ function enter(r,mob,pass){
   user=r.user;auth={mobile:mob,password:pass};loadDisOpts();
   try{localStorage.setItem('mbm',JSON.stringify(auth))}catch(e){}
   const d=today();
+  run('getBmForDate',{date:d},b=>enter2(d,b.bm||d.slice(0,7)));
+}
+function enter2(d,bm){
   if(user.role==='admin'||user.role==='officer'){
     const off=user.role==='officer';
     show('scr-admin');
@@ -476,11 +492,11 @@ function enter(r,mob,pass){
     document.querySelectorAll('#scr-admin .tabs div').forEach(t=>t.classList.toggle('hidden',off&&OFF_TABS.indexOf(t.dataset.t)<0));
     $('dp-new').classList.toggle('hidden',off);$('dp-box').classList.add('hidden');
     $('h-to').value=d;$('h-from').value=d.slice(0,8)+'01';$('tg-m').value=$('ef-m').value=d.slice(0,7);
-    $('db-m').value=d.slice(0,7);adminTab('dash');
+    $('db-m').value=$('dp-m').value=$('p-bm').value=bm;adminTab('dash');
     if(off)loadReaders();else loadUsers();
   }else{
     show('scr-home');$('h-name-r').textContent=user.name+' ('+OFFICE+')';
-    $('rd-bm').value=d.slice(0,7);$('r-date').value='';
+    $('rd-bm').value=$('rm-m').value=bm;$('r-date').value='';
     rTab('daily');
   }
 }
@@ -535,8 +551,7 @@ function saveReport(p){
     toast(r.msg);
     if(r.ok){loadHome(p);
       // Admin-এর এন্ট্রিতে WhatsApp নেই; শুধু রিডার নিজে জমা দিলে
-      if(p!=='ad'&&r.wa){window.open(r.wa.admin||r.wa.reader,'_blank'); // Admin-এর WhatsApp
-        if(r.wa.admin&&r.wa.reader)setTimeout(()=>window.open(r.wa.reader,'_blank'),1500);} // রিডারের WhatsApp
+      if(p!=='ad'&&r.wa&&r.wa.admin)openWa(r.wa.admin); // WhatsApp শুধু Admin-এর নম্বরে
     }
   });
 }
@@ -550,8 +565,12 @@ function loadDash(){
 function saveDispute(){
   if(!val('d-type')){toast('Dispute Type সিলেক্ট করুন');return}
   if(!DBM){toast('এই তারিখ Admin-এর সেট করা বিলিং পিরিয়ডে পড়ে না, তাই Dispute করা যাবে না');return}
-  run('submitDispute',{date:val('d-date')||today(),installationNo:val('d-inst'),presentReading:val('d-read'),remarks:val('d-type')+(val('d-rem')?' — '+val('d-rem'):''),photos:PH.d},r=>{
-    toast(r.msg);if(r.ok){['d-inst','d-read','d-rem','d-type','d-name','d-meter'].forEach(i=>$(i).value='');PH.d=[];$('d-photos').textContent='';loadMyDisp()}
+  if(!val('d-inst')){toast('Installation No দিন');return}
+  if(!val('d-name')||!val('d-meter')){toast('Name ও Meter No না আসা পর্যন্ত সেভ হবে না — সঠিক Installation No দিন');return}
+  if(!val('d-rem').trim()){toast('Remarks লিখুন');return}
+  if(!PH.d.length){toast('ছবি আপলোড করুন');return}
+  run('submitDispute',{date:val('d-date')||today(),installationNo:val('d-inst'),presentReading:val('d-read'),remarks:val('d-type')+' — '+val('d-rem').trim(),note:val('d-rem'),photos:PH.d},r=>{
+    toast(r.msg);if(r.ok){['d-inst','d-read','d-rem','d-type','d-name','d-meter'].forEach(i=>$(i).value='');PH.d=[];$('d-photos').textContent='';loadMyDisp();if(r.wa)openWa(r.wa)}
   });
 }
 let DBM='';
@@ -867,12 +886,14 @@ function loadDisputes(){
 }
 function editDisp(i){
   const d=dpList[i];dpCur=d;$('dpe-t').textContent=d.name+' · '+d.date;
-  $('dpe-d').value=d.date;if(![...$('dpe-s').options].some(o=>o.value===d.status)){const o=document.createElement('option');o.textContent=d.status;$('dpe-s').appendChild(o)}$('dpe-s').value=d.status;$('dpe-i').value=d.inst;$('dpe-r').value=d.reading;$('dpe-m').value=d.remarks;
+  $('dpe-d').value=d.date;if(![...$('dpe-s').options].some(o=>o.value===d.status)){const o=document.createElement('option');o.textContent=d.status;$('dpe-s').appendChild(o)}$('dpe-s').value=d.status;$('dpe-i').value=d.inst;$('dpe-r').value=d.reading;const rem=String(d.remarks||'');let ty='',note=rem;
+  for(const t of DOPT.types){if(rem===t){ty=t;note='';break}if(rem.startsWith(t+' — ')){ty=t;note=rem.slice(t.length+3);break}}
+  $('dpe-ty').value=ty;$('dpe-m').value=note;
   $('dp-box').classList.remove('hidden');$('dp-box').scrollIntoView({behavior:'smooth'});
 }
 function saveDisp(){
   const d=dpCur;
-  run('adminUpdateDispute',{row:d.row,mobile:d.mobile,date:d.date,newDate:val('dpe-d'),inst:val('dpe-i'),reading:val('dpe-r'),remarks:val('dpe-m'),status:val('dpe-s')},r=>{
+  run('adminUpdateDispute',{row:d.row,mobile:d.mobile,date:d.date,newDate:val('dpe-d'),inst:val('dpe-i'),reading:val('dpe-r'),remarks:(val('dpe-ty')?val('dpe-ty')+(val('dpe-m').trim()?' — '+val('dpe-m').trim():''):val('dpe-m')),status:val('dpe-s')},r=>{
     toast(r.msg);if(r.ok){$('dp-box').classList.add('hidden');loadDisputes();if(r.wa)openWa(r.wa)}
   });
 }
@@ -935,7 +956,11 @@ function adminSaveDispute(){
   if(!val('dp-rd')){toast('রিডার সিলেক্ট করুন');return}
   if(!val('dp-type')){toast('Dispute Type সিলেক্ট করুন');return}
   if(!ADBM){toast('এই তারিখ বিলিং পিরিয়ডে পড়ে না, তাই Dispute করা যাবে না');return}
-  run('adminSubmitDispute',{mobile:val('dp-rd'),date:val('dp-date'),installationNo:val('dp-inst'),presentReading:val('dp-read'),remarks:val('dp-type')+(val('dp-rem')?' — '+val('dp-rem'):''),photos:PH.dp},r=>{
+  if(!val('dp-inst')){toast('Installation No দিন');return}
+  if(!val('dp-name')||!val('dp-meter')){toast('Name ও Meter No না আসা পর্যন্ত সেভ হবে না — সঠিক Installation No দিন');return}
+  if(!val('dp-rem').trim()){toast('Remarks লিখুন');return}
+  if(!PH.dp.length){toast('ছবি আপলোড করুন');return}
+  run('adminSubmitDispute',{mobile:val('dp-rd'),date:val('dp-date'),installationNo:val('dp-inst'),presentReading:val('dp-read'),remarks:val('dp-type')+' — '+val('dp-rem').trim(),note:val('dp-rem'),photos:PH.dp},r=>{
     toast(r.msg);if(r.ok){['dp-inst','dp-read','dp-rem','dp-type','dp-name','dp-meter'].forEach(i=>$(i).value='');PH.dp=[];$('dp-photos').textContent='';loadDisputes()}
   });
 }
@@ -1018,14 +1043,28 @@ async function dlXls(){
 function loadSettings(){
   run('adminGetEmail',{},r=>{$('em-val').value=r.email;$('em-on').checked=r.mailOn});
   run('adminGetRemarks',{},l=>{remarkList=l;drawRemarks()});
-  loadDisOpts(drawOpts);
+  loadDisOpts(drawOpts);loadWa();
 }
 function saveEmail(){run('adminSaveEmail',{email:val('em-val'),mailOn:$('em-on').checked},r=>{toast(r.msg);if(r.ok)$('em-val').value=r.email})}
 /* Status যোগ করার সময় রঙের লাইভ প্রিভিউ */
 function pvSt(){
   const e=$('ds-pv');e.style.background=val('ds-bg');e.style.color=val('ds-fg');e.textContent=val('ds-new').trim()||'Preview';
 }
-function drawOpts(){
+let WAS={on:true,number:'',events:[],statuses:[]};
+function waStBox(){$('wa-st-box').classList.toggle('hidden',!$('wa-e-st').checked)}
+function drawWa(){
+  $('wa-on').checked=WAS.on;$('wa-num').value=WAS.number||'';
+  $('wa-e-daily').checked=WAS.events.includes('daily');$('wa-e-new').checked=WAS.events.includes('dispute_new');$('wa-e-st').checked=WAS.events.includes('dispute_status');
+  const low=WAS.statuses.map(s=>s.toLowerCase());
+  $('wa-st-list').innerHTML=DOPT.statuses.map(s=>'<label class="opt" style="padding:4px 0"><input type="checkbox" class="wa-st" value="'+esc(s)+'"'+(low.includes(s.toLowerCase())?' checked':'')+'> '+esc(s)+'</label>').join('');
+  waStBox();
+}
+function loadWa(){run('adminGetWa',{},r=>{WAS=r;drawWa()})}
+function saveWa(){
+  const ev=[];if($('wa-e-daily').checked)ev.push('daily');if($('wa-e-new').checked)ev.push('dispute_new');if($('wa-e-st').checked)ev.push('dispute_status');
+  run('adminSaveWa',{on:$('wa-on').checked,number:val('wa-num'),events:ev,statuses:[...document.querySelectorAll('.wa-st:checked')].map(e=>e.value)},r=>{toast(r.msg);if(r.ok)loadWa()});
+}
+function drawOpts(){if($('wa-st-list'))drawWa();
   $('dt-list').innerHTML=DOPT.types.length?DOPT.types.map((r,i)=>'<span class="chip">'+esc(r)+'<button onclick="delOpt(\'dt\','+i+')" aria-label="মুছুন">×</button></span>').join(''):'<span class="muted">কোনো Type নেই</span>';
   // প্রতিটি Status: রঙিন ব্যাজ + বক্সের রং + লেখার রং + মুছুন
   $('ds-list').innerHTML=DOPT.statuses.length?DOPT.statuses.map((s,i)=>
