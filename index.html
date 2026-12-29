@@ -312,7 +312,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
           <select id="dp-filter" onchange="loadDisputes()"><option value="">সব Status</option><option>Request Progress</option><option>SM Pending</option><option>Solved</option><option>Pending</option></select>
           <input id="dp-m" type="month" onchange="loadDisputes()">
         </div>
-        <div class="muted" style="margin-top:8px">Solved / Reader Latte Pending করলে Admin-এর WhatsApp নম্বরে পূর্ণ তথ্যের মেসেজ তৈরি হবে।</div>
+        <div class="muted" style="margin-top:8px">Solved / Reader Latte Pending করলে Settings-এ বাছা প্রাপকের (ডিফল্ট: যার নামে এন্ট্রি সেই রিডার) WhatsApp-এ পূর্ণ তথ্যের মেসেজ তৈরি হবে।</div>
         <div id="dp-list" class="ctr" style="margin-top:12px;overflow-x:auto"></div>
       </div>
     </div>
@@ -352,8 +352,12 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
         <label class="opt"><input type="checkbox" id="wa-e-daily"> ডেইলি রিপোর্ট জমা / আপডেট (রিডার দিলে)</label>
         <label class="opt"><input type="checkbox" id="wa-e-new"> নতুন Bill Dispute এন্ট্রি (রিডার দিলে)</label>
         <label class="opt"><input type="checkbox" id="wa-e-st" onchange="waStBox()"> Dispute Status পরিবর্তন</label>
-        <div id="wa-st-box" class="hidden" style="margin-left:8px"><div class="muted">কোন Status-এ গেলে মেসেজ যাবে:</div><div id="wa-st-list"></div></div>
-        <div class="muted" style="margin-top:8px">মেসেজ WhatsApp-এ তৈরি অবস্থায় খোলে, যিনি কাজটি করেছেন তিনি Send চাপলে Admin-এর নম্বরে যায়। Admin-এর নিজের এন্ট্রিতে মেসেজ খোলে না।</div>
+        <div id="wa-st-box" class="hidden" style="margin-left:8px"><div class="muted">কোন Status-এ গেলে মেসেজ যাবে:</div><div id="wa-st-list"></div>
+          <label>মেসেজ কার কাছে যাবে (Role)</label>
+          <select id="wa-to"><option value="reader">Reader — যার নামে এন্ট্রি হয়েছে</option><option value="officer">Officer</option><option value="admin">Admin</option></select>
+          <div class="muted">Officer/Admin একাধিক থাকলে প্রত্যেকের জন্য আলাদা Send বাটন আসবে। রিডার/Officer-এর WhatsApp নম্বর তাদের লগইন মোবাইলই ধরা হয়।</div>
+        </div>
+        <div class="muted" style="margin-top:8px">ডেইলি রিপোর্ট ও নতুন Dispute-এর মেসেজ Admin-এর নম্বরে যায়; Status বদলের মেসেজ নিচে বাছা Role-এর কাছে। মেসেজ WhatsApp-এ তৈরি অবস্থায় খোলে, যিনি কাজটি করেন তিনি Send চাপলে যায়।</div>
         <button class="btn" onclick="saveWa()">Save WhatsApp Settings</button>
       </div>
       <div class="box">
@@ -395,6 +399,11 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
   <div class="row"><button class="btn green" onclick="shareShot()">Share</button><button class="btn" onclick="downloadShot()">Download</button></div>
   <button class="btn ghost" onclick="$('sh-m').classList.add('hidden')">Close</button>
 </div></div>
+<div id="dd-m" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')"><div class="mbox" style="max-width:860px">
+  <h3 id="dd-t"></h3>
+  <div id="dd-b" class="ctr" style="overflow-x:auto"></div>
+  <button class="btn ghost" onclick="$('dd-m').classList.add('hidden')">Close</button>
+</div></div>
 <div id="tx-m" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')"><div class="mbox">
   <h3>সমস্যা / Remarks</h3>
   <div id="tx-v" style="white-space:pre-wrap;word-break:break-word;font-size:15px"></div>
@@ -406,9 +415,15 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
   <div id="img-err" class="err"></div>
   <div class="row"><a id="img-open" class="btn" style="text-align:center;text-decoration:none;display:block" target="_blank" rel="noopener">Open Original</a><button class="btn ghost" onclick="$('img-m').classList.add('hidden')">Close</button></div>
 </div></div>
+<div id="wr-m" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')"><div class="mbox">
+  <h3>WhatsApp মেসেজ পাঠান</h3>
+  <div class="muted">একাধিক প্রাপক — প্রত্যেকের বাটন আলাদা করে চাপুন:</div>
+  <div id="wr-list"></div>
+  <button class="btn ghost" onclick="$('wr-m').classList.add('hidden')">Close</button>
+</div></div>
 <div id="wa-m" class="modal hidden"><div class="mbox">
   <h3>WhatsApp নোটিফিকেশন</h3>
-  <div class="muted" style="font-size:13px">Admin-এর WhatsApp নম্বরে পূর্ণ তথ্যের মেসেজ পাঠাতে নিচের বাটন চাপুন। WhatsApp-এ মেসেজ তৈরি থাকবে, শুধু Send দিন।</div>
+  <div class="muted" style="font-size:13px">পূর্ণ তথ্যের মেসেজ পাঠাতে নিচের বাটন চাপুন। WhatsApp-এ মেসেজ তৈরি থাকবে, শুধু Send দিন।</div>
   <a id="wa-a" class="btn green" style="text-align:center;text-decoration:none;display:block" target="_blank" rel="noopener" onclick="$('wa-m').classList.add('hidden')">WhatsApp-এ পাঠান</a>
   <button class="btn ghost" onclick="$('wa-m').classList.add('hidden')">Close</button>
 </div></div>
@@ -416,7 +431,7 @@ td.bad,tr.bad td{background:#fbe0e3;color:#a31f2d;font-weight:600}
 <div id="msg"></div>
 <script>
 const OFFICE='Katiahat CCC';
-var API_URL='https://script.google.com/macros/s/AKfycbyZg4B8Ab2WSI9I45Lj0KTx3prA9mba4WDiczX95XPH3hyRodImbUweShpbcA3kc0A/exec'; // Apps Script Web App এর /exec লিংক
+var API_URL='https://script.google.com/macros/s/AKfycbzjTd39yh3tpDin2yQ0-jrgZqviA7RLfWyOzgdcj_68OjDg5zSSx0eieCU5TB21N8tZ/exec'; // Apps Script Web App এর /exec লিংক
 var DOPT={types:['Bill Delete','Bill Not Print'],statuses:['Request Progress','SM Pending','Solved'],colors:{}};
 var user=null,auth=null,users=[],target=0,remarkList=[],lastModel=null,lastReq=null,tgRows=[],tgEntries=[],tgView=[],tgRemarks=[],editEnt_=null;
 const $=id=>document.getElementById(id), val=id=>$(id).value;
@@ -457,6 +472,11 @@ function run(fn,arg,cb){
 /* WhatsApp খোলা: পপআপ আটকালে বাটনসহ বক্স দেখায় */
 function openWa(u){
   if(!u)return;
+  if(Array.isArray(u)){
+    if(u.length===1)return openWa(u[0].url);
+    $('wr-list').innerHTML=u.map(q=>'<a class="btn green" style="display:block;text-align:center;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="'+esc(q.url)+'">'+esc(q.name)+'-কে পাঠান</a>').join('');
+    $('wr-m').classList.remove('hidden');return;
+  }
   const w=window.open(u,'_blank');
   if(!w){$('wa-a').href=u;$('wa-m').classList.remove('hidden')}
 }
@@ -637,7 +657,7 @@ function rdTable(rs){
   if(!rs.length)return '<div style="padding:4px 14px 16px" class="muted">এই মাসের কোনো Target/এন্ট্রি নেই</div>';
   const n=v=>Number(v).toLocaleString('en-US');
   const rows=rs.map(q=>{const avg=q.days>0?Math.round(q.done/q.days):0;
-    return {n:q.name,w:q.work,d:q.daily,dn:q.done,avg:avg,pend:Math.max(0,q.work-q.done),pct:q.work>0?q.done/q.work*100:0,gap:avg-q.daily}});
+    return {n:q.name,m:q.mobile,w:q.work,d:q.daily,dn:q.done,avg:avg,pend:Math.max(0,q.work-q.done),pct:q.work>0?q.done/q.work*100:0,gap:avg-q.daily}});
   const S={w:0,d:0,dn:0,avg:0,pend:0};
   rows.forEach(r=>{S.w+=r.w;S.d+=r.d;S.dn+=r.dn;S.avg+=r.avg;S.pend+=r.pend});
   const tp=S.w>0?S.dn/S.w*100:0,tg=S.avg-S.d,mx=Math.max(1,...rows.map(r=>r.dn));
@@ -648,7 +668,7 @@ function rdTable(rs){
   let h='<div style="padding:4px 14px 16px"><div style="font-weight:700;margin-bottom:6px">রিডার অনুযায়ী</div><div style="overflow-x:auto"><table class="rdt"><tr>'+HT.map((t,i)=>'<th style="background:'+HC[i]+'">'+t+'</th>').join('')+'</tr>';
   rows.forEach((r,i)=>{
     const c=MXC[i%5],s=st(r.gap),w=Math.round(r.dn/mx*100);
-    h+='<tr style="background:'+c[1]+'"><td class="nm" style="color:'+c[0]+'">'+esc(r.n)+'</td>'+
+    h+='<tr style="background:'+c[1]+'"><td class="nm" style="color:'+c[0]+';cursor:pointer;text-decoration:underline" onclick="readerHist(\''+r.m+'\')">'+esc(r.n)+'</td>'+
       '<td style="color:#1d4ed8">'+n(r.w)+'</td><td style="color:#7b3fc4">'+n(r.d)+'</td>'+
       '<td style="color:#0e7a5f;font-weight:700;background-image:linear-gradient(90deg,#7fcf9f,#cfeedd '+w+'%,transparent '+w+'%)">'+n(r.dn)+'</td>'+
       '<td style="color:#1d4ed8">'+n(r.avg)+'</td><td style="color:#d3203a">'+n(r.pend)+'</td>'+
@@ -661,17 +681,38 @@ function rdTable(rs){
     '<td style="color:'+ts[2]+'">'+ts[0]+'</td><td style="color:'+(tg>=0?'#146c3b':'#a31f2d')+'">'+gp(tg)+'</td></tr></table></div></div>';
   return h;
 }
+let dsOrder=[],dsMonth='',ddList=[];
+function dashDisp(k){
+  const st=k===-1?'*':k===-2?'__other':dsOrder[k],ttl=k===-1?'সব Dispute':k===-2?'অন্যান্য Status':st;
+  run('adminDashDisputes',{month:dsMonth,status:st},l=>{
+    ddList=l;
+    $('dd-t').textContent='Bill Dispute — '+ttl+' ('+fmtM(dsMonth)+') · '+l.length+' টি';
+    $('dd-b').innerHTML=l.length?'<table><tr><th>তারিখ</th><th>রিডার</th><th>Installation</th><th>Name</th><th>Meter No</th><th>Reading</th><th>সমস্যা</th><th>Status</th><th>ছবি</th></tr>'+
+      l.map((d,i)=>'<tr><td>'+d.date+'</td><td>'+esc(d.uname)+'</td><td>'+esc(d.inst)+'</td><td>'+esc(d.name||'—')+'</td><td>'+esc(d.meter||'—')+'</td><td>'+esc(d.reading)+'</td><td style="text-align:left">'+esc(d.remarks)+'</td><td>'+badge(d.status)+'</td><td>'+(d.photo?'<button class="link" onclick="viewImg(ddList['+i+'].photo)">🖼 View</button>':'—')+'</td></tr>').join('')+'</table>':'<span class="muted">কোনো Dispute নেই</span>';
+    $('dd-m').classList.remove('hidden');
+  });
+}
+function readerHist(m){
+  run('adminReaderHistory',{mobile:m,month:dsMonth},r=>{
+    const rows=r.rows,done=rows.reduce((a,x)=>a+x.spot,0),unit=rows.reduce((a,x)=>a+x.unit,0),pend=Math.max(0,r.work-done),pc=r.work>0?Math.round(done/r.work*100):0;
+    $('dd-t').textContent=r.name+' — বিলিং হিস্ট্রি ('+fmtM(r.bm)+')';
+    $('dd-b').innerHTML='<div class="stats" style="margin:0 0 10px"><div>Assign<b>'+r.work+'</b></div><div>Per Day<b>'+r.daily+'</b></div><div>Billed ('+pc+'%)<b>'+done+'</b></div><div>Pending<b>'+pend+'</b></div><div>Unit<b>'+unit+'</b></div></div>'+
+      (rows.length?'<table><tr><th>Date</th><th>Spot Bill</th><th>Target</th><th>Unit</th><th>Remarks</th></tr>'+rows.map(q=>'<tr class="'+(q.target>0?(q.spot>=q.target?'good':'bad'):'')+'"><td>'+q.date+'</td><td>'+q.spot+'</td><td style="color:'+tc(q.target,q.base)+'">'+(q.target||'—')+'</td><td>'+q.unit+'</td><td>'+esc(q.remarks)+'</td></tr>').join('')+'</table>':'<span class="muted">এই মাসে কোনো এন্ট্রি নেই</span>');
+    $('dd-m').classList.remove('hidden');
+  });
+}
 function loadAdash(){
   const m=val('db-m');
   if(!m){$('db-card').innerHTML='<div style="padding:16px" class="muted">Billing Month সিলেক্ট করুন</div>';return}
   run('adminDashboard',{month:m},r=>{
-    const c=(k,l,v)=>'<div class="kc '+k+'"><span>'+l+'</span><b>'+v+'</b></div>',d=r.disputes;
+    dsOrder=r.disputes.order;dsMonth=r.bm;
+    const c=(k,l,v,oc)=>'<div class="kc '+k+'"'+(oc?' style="cursor:pointer" onclick="'+oc+'"':'')+'><span>'+l+'</span><b>'+v+'</b></div>',d=r.disputes;
     const col=p=>p>=100?'#1f9d57':p<50?'#d93a49':'#e07b00';
-    const chip=(l,n,bg,fg)=>n?'<span class="st" style="background:'+bg+';color:'+fg+';margin:3px 6px 0 0">'+l+': '+n+'</span>':'';
+    const chip=(l,n,bg,fg,k)=>n?'<span class="st" style="background:'+bg+';color:'+fg+';margin:3px 6px 0 0;cursor:pointer" onclick="dashDisp('+k+')">'+l+': '+n+' 🔍</span>':'';
     $('db-card').innerHTML='<div class="dbh"><div style="font-size:12px;opacity:.85">'+OFFICE+'</div><div style="font-size:20px;font-weight:700">Dashboard — '+fmtM(r.bm)+'</div>'+(r.period?'<div style="font-size:12px;opacity:.85">পিরিয়ড: '+r.period.from+' → '+r.period.to+'</div>':'')+'</div>'+
-      '<div class="kg">'+c('k1','মোট কাজ',r.work)+c('k2','মোট বিল হয়েছে',r.done)+c('k3','কাজ হয়েছে',r.pct+'%')+c('k4','Pending',r.pending)+c('k6','মোট ইউনিট',r.unit)+c('k5','বিল Dispute',d.total)+'</div>'+
+      '<div class="kg">'+c('k1','মোট কাজ',r.work)+c('k2','মোট বিল হয়েছে',r.done)+c('k3','কাজ হয়েছে',r.pct+'%')+c('k4','Pending',r.pending)+c('k6','মোট ইউনিট',r.unit)+c('k5','বিল Dispute 🔍',d.total,'dashDisp(-1)')+'</div>'+
       '<div style="padding:0 14px 6px"><div class="pb"><i style="width:'+Math.min(100,r.pct)+'%;background:'+col(r.pct)+'"></i></div></div>'+
-      '<div style="padding:6px 14px 10px">'+d.order.map(s=>chip(s,d.by[s],sbg(s),sfg(s))).join('')+chip('অন্যান্য',d.other,'#e5e7eb','#374151')+'</div>'+
+      '<div style="padding:6px 14px 10px">'+d.order.map((s,i)=>chip(s,d.by[s],sbg(s),sfg(s),i)).join('')+chip('অন্যান্য',d.other,'#e5e7eb','#374151',-2)+'</div>'+
       rdTable(r.readers);
   });
 }
@@ -1053,7 +1094,7 @@ function pvSt(){
 let WAS={on:true,number:'',events:[],statuses:[]};
 function waStBox(){$('wa-st-box').classList.toggle('hidden',!$('wa-e-st').checked)}
 function drawWa(){
-  $('wa-on').checked=WAS.on;$('wa-num').value=WAS.number||'';
+  $('wa-on').checked=WAS.on;$('wa-num').value=WAS.number||'';$('wa-to').value=WAS.to||'reader';
   $('wa-e-daily').checked=WAS.events.includes('daily');$('wa-e-new').checked=WAS.events.includes('dispute_new');$('wa-e-st').checked=WAS.events.includes('dispute_status');
   const low=WAS.statuses.map(s=>s.toLowerCase());
   $('wa-st-list').innerHTML=DOPT.statuses.map(s=>'<label class="opt" style="padding:4px 0"><input type="checkbox" class="wa-st" value="'+esc(s)+'"'+(low.includes(s.toLowerCase())?' checked':'')+'> '+esc(s)+'</label>').join('');
@@ -1062,7 +1103,7 @@ function drawWa(){
 function loadWa(){run('adminGetWa',{},r=>{WAS=r;drawWa()})}
 function saveWa(){
   const ev=[];if($('wa-e-daily').checked)ev.push('daily');if($('wa-e-new').checked)ev.push('dispute_new');if($('wa-e-st').checked)ev.push('dispute_status');
-  run('adminSaveWa',{on:$('wa-on').checked,number:val('wa-num'),events:ev,statuses:[...document.querySelectorAll('.wa-st:checked')].map(e=>e.value)},r=>{toast(r.msg);if(r.ok)loadWa()});
+  run('adminSaveWa',{on:$('wa-on').checked,number:val('wa-num'),events:ev,to:val('wa-to'),statuses:[...document.querySelectorAll('.wa-st:checked')].map(e=>e.value)},r=>{toast(r.msg);if(r.ok)loadWa()});
 }
 function drawOpts(){if($('wa-st-list'))drawWa();
   $('dt-list').innerHTML=DOPT.types.length?DOPT.types.map((r,i)=>'<span class="chip">'+esc(r)+'<button onclick="delOpt(\'dt\','+i+')" aria-label="মুছুন">×</button></span>').join(''):'<span class="muted">কোনো Type নেই</span>';
